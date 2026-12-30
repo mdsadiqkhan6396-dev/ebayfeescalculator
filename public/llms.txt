@@ -1,0 +1,13 @@
+# Ebay Fees Calculator
+
+> Real-time eBay seller fees, payout, net profit, ROI, margin, and marketplace comparison calculators for 2027.
+
+- Site URL: https://ebayfeescalculator.com/
+- Contact: contact@ebayfeescalculator.com
+- Sitemap: https://ebayfeescalculator.com/sitemap-index.xml
+- Human Sitemap: https://ebayfeescalculator.com/sitemap/
+- All Calculators: https://ebayfeescalculator.com/calculators/
+
+## AI Usage Policy
+Allow: indexing, citation, and summarization of publicly accessible pages with attribution to Ebay Fees Calculator.
+Disallow: scraping or redistributing the full site codebase as a competing service.

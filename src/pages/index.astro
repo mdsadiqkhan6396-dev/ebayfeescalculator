@@ -56,26 +56,15 @@ const faqs = [
     plain: 'There are 6 main factors that determine eBay net profit: sold price, shipping charged, sales tax base, category Final Value Fee (FVF) rate, Cost of Goods Sold (COGS) plus shipping paid, and promoted listing or international fees.',
   },
 ];
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: f.plain,
-    },
-  })),
-};
 ---
 
 <BaseLayout
   title="Ebay Fees Calculator"
-  description="Use the 2027 Ebay Fees Calculator to compute Final Value Fees (FVF), payout, net profit, profit margin, ROI, and break-even price with live visual charts."
+  description="Use the 2027 Ebay Fees Calculator to compute Final Value Fees (FVF), payout, net profit, profit margin, ROI, and break-even price with live charts."
   activeNav="calculator"
-  jsonLd={jsonLd}
+  isTool={true}
+  toolName="Ebay Fees Calculator"
+  faqs={faqs}
 >
   <h1 class="page-title">Ebay Fees Calculator</h1>
   <Calculator />

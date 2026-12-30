@@ -21,25 +21,20 @@ interface Props {
 
 const { calc } = Astro.props;
 const faqs = buildSubFaqs(calc);
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: f.plain,
-    },
-  })),
-};
 ---
 
 <BaseLayout
   title={calc.title}
   description={`Use the 2027 ${calc.title} with real-time visuals, exact formulas, conversion chart, and FAQs. Clean URLs with no parameters.`}
   activeNav="calculators"
-  jsonLd={jsonLd}
+  isTool={true}
+  toolName={calc.title}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'All Calculators', path: '/calculators/' },
+    { name: calc.title, path: `/${calc.slug}/` },
+  ]}
 >
   <h1 class="page-title">{calc.title}</h1>
   <SubCalculator config={calc} />

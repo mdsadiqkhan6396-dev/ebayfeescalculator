@@ -1,19 +1,159 @@
 ---
 import '../styles/global.css';
+import { SITE_CONFIG, HEADER_NAV, absUrl } from '../data/siteConfig';
+
+export interface FaqSchemaItem {
+  q: string;
+  plain: string;
+}
 
 interface Props {
   title?: string;
   description?: string;
   activeNav?: 'calculator' | 'calculators' | 'fee-rates' | 'about';
-  jsonLd?: Record<string, unknown>;
+  pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+  isTool?: boolean;
+  toolName?: string;
+  faqs?: FaqSchemaItem[];
+  noindex?: boolean;
+  breadcrumbs?: { name: string; path: string }[];
 }
 
 const {
   title = 'Ebay Fees Calculator',
   description = 'Calculate eBay seller fees, payout, net profit, ROI, and break-even price in real time for 2027 with interactive visual charts.',
   activeNav = 'calculator',
-  jsonLd,
+  pageType = 'WebPage',
+  isTool = false,
+  toolName,
+  faqs,
+  noindex = false,
+  breadcrumbs,
 } = Astro.props;
+
+const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalUrl = absUrl(pathname === '//' ? '/' : pathname);
+const isHome = pathname === '/' || pathname === '//';
+const ogImageUrl = absUrl(SITE_CONFIG.ogImagePath);
+const robotsContent = noindex ? 'noindex,nofollow' : 'index,follow';
+
+// Build single connected JSON-LD @graph
+const orgId = `${SITE_CONFIG.url}/#organization`;
+const websiteId = `${SITE_CONFIG.url}/#website`;
+const webpageId = `${canonicalUrl}#webpage`;
+const breadcrumbId = `${canonicalUrl}#breadcrumb`;
+
+const effectiveBreadcrumbs =
+  breadcrumbs ??
+  (isHome
+    ? []
+    : [
+        { name: 'Home', path: '/' },
+        { name: title, path: pathname },
+      ]);
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': orgId,
+    name: SITE_CONFIG.name,
+    legalName: SITE_CONFIG.legalName,
+    url: `${SITE_CONFIG.url}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: absUrl(SITE_CONFIG.logoPath),
+    },
+    email: SITE_CONFIG.contactEmail,
+    ...(SITE_CONFIG.socialProfiles.length > 0 ? { sameAs: SITE_CONFIG.socialProfiles } : {}),
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: SITE_CONFIG.name,
+    url: `${SITE_CONFIG.url}/`,
+    inLanguage: SITE_CONFIG.locale,
+    publisher: { '@id': orgId },
+  },
+  ...HEADER_NAV.map((item, idx) => ({
+    '@type': 'SiteNavigationElement',
+    '@id': `${SITE_CONFIG.url}/#nav-${idx + 1}`,
+    name: item.label,
+    url: absUrl(item.href),
+  })),
+  {
+    '@type': pageType,
+    '@id': webpageId,
+    name: title,
+    description,
+    url: canonicalUrl,
+    inLanguage: SITE_CONFIG.locale,
+    isPartOf: { '@id': websiteId },
+    dateModified: SITE_CONFIG.lastUpdated,
+    ...(effectiveBreadcrumbs.length > 0 ? { breadcrumb: { '@id': breadcrumbId } } : {}),
+    ...(pageType === 'ContactPage'
+      ? {
+          mainEntity: {
+            '@type': 'ContactPoint',
+            email: SITE_CONFIG.contactEmail,
+            contactType: 'customer support',
+          },
+        }
+      : {}),
+  },
+];
+
+if (effectiveBreadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': breadcrumbId,
+    itemListElement: effectiveBreadcrumbs.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      item: absUrl(b.path),
+    })),
+  });
+}
+
+if (isTool) {
+  graph.push({
+    '@type': 'WebApplication',
+    '@id': `${canonicalUrl}#app`,
+    name: toolName ?? title,
+    url: canonicalUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    inLanguage: SITE_CONFIG.locale,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    isPartOf: { '@id': websiteId },
+  });
+}
+
+if (faqs && faqs.length > 0) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${canonicalUrl}#faq`,
+    inLanguage: SITE_CONFIG.locale,
+    isPartOf: { '@id': webpageId },
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.plain,
+      },
+    })),
+  });
+}
+
+const jsonLdGraph = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
 ---
 
 <!doctype html>
@@ -22,20 +162,42 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta
-      name="description"
-      content={description}
-    />
-    {jsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    )}
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={robotsContent} />
+    <meta name="googlebot" content={robotsContent} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={SITE_CONFIG.ogLocale} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(SITE_CONFIG.ogImageWidth)} />
+    <meta property="og:image:height" content={String(SITE_CONFIG.ogImageHeight)} />
+    <meta property="og:image:alt" content={SITE_CONFIG.ogImageAlt} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Single Connected JSON-LD @graph -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
+
     <script is:inline>
       (function () {
         try {
@@ -146,7 +308,7 @@ const {
         </div>
       </div>
 
-      <div id="mobile-nav-panel" class="mobile-nav" aria-label="Mobile navigation">
+      <div id="mobile-nav-panel" class="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
         <nav class="mobile-nav-links" aria-label="Mobile primary">
           <a href="/" class:list={['nav-link', { active: activeNav === 'calculator' }]}>
             Calculator
@@ -216,12 +378,14 @@ const {
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>Ebay Fees Calculator — Estimated US seller fee rates for planning.</span>
+        <span>Ebay Fees Calculator — Estimated 2027 seller fee rates for planning.</span>
         <div class="footer-links">
           <a href="/">Calculator</a>
           <a href="/calculators/">All Calculators</a>
           <a href="/fee-rates/">Fee Rates</a>
           <a href="/about/">About</a>
+          <a href="/contact-us/">Contact Us</a>
+          <a href="/sitemap/">Sitemap</a>
           <a href="/privacy/">Privacy Policy</a>
           <a href="/terms/">Terms of Use</a>
         </div>
@@ -269,6 +433,7 @@ const {
           menuBtn.addEventListener('click', function () {
             var open = mobileNav.classList.toggle('open');
             menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            mobileNav.setAttribute('aria-hidden', open ? 'false' : 'true');
             menuBtn.setAttribute(
               'aria-label',
               open ? 'Close navigation menu' : 'Open navigation menu'

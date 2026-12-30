@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  SUB_CALCULATORS,
+  GROUP_LABELS,
+  type CalcGroup,
+} from '../../data/subCalculators';
+import '../../styles/calculator.css';
+import '../../styles/subcalc.css';
+import '../../styles/content.css';
+
+const corePages = [
+  { title: 'Ebay Fees Calculator (Home)', href: '/' },
+  { title: 'All Calculators Directory', href: '/calculators/' },
+  { title: 'Fee Rates Reference', href: '/fee-rates/' },
+  { title: 'About', href: '/about/' },
+  { title: 'Contact Us', href: '/contact-us/' },
+  { title: 'Privacy Policy', href: '/privacy/' },
+  { title: 'Terms of Use', href: '/terms/' },
+];
+
+const groups: CalcGroup[] = ['featured', 'core', 'format', 'category', 'regional', 'compare'];
+---
+
+<BaseLayout
+  title="Sitemap"
+  description="Browse every page and all 50+ sub-calculator URLs on Ebay Fees Calculator from one structured HTML sitemap."
+  pageType="CollectionPage"
+>
+  <h1 class="page-title">Sitemap</h1>
+
+  <section class="guide-card" style="margin-bottom: 24px;">
+    <p class="guide-title">Core Pages ({corePages.length})</p>
+    <div class="dir-grid">
+      {corePages.map((p) => (
+        <a href={p.href} class="dir-card">
+          <span class="dir-card-title">{p.title}</span>
+          <span class="dir-card-meta">{p.href}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {groups.map((group) => {
+    const items = SUB_CALCULATORS.filter((c) => c.group === group);
+    return (
+      <section class="dir-group" aria-label={GROUP_LABELS[group]}>
+        <p class="dir-group-title">{GROUP_LABELS[group]} ({items.length})</p>
+        <div class="dir-grid">
+          {items.map((item) => (
+            <a href={`/${item.slug}/`} class="dir-card">
+              <span class="dir-card-title">{item.title}</span>
+              <span class="dir-card-meta">/{item.slug}/</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</BaseLayout>
