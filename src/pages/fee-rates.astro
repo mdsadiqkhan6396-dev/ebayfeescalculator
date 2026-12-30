@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../data/feeRates';
+import '../styles/calculator.css';
+---
+
+<BaseLayout title="Ebay Fees Calculator" activeNav="fee-rates">
+  <h1 class="page-title">Ebay Fees Calculator</h1>
+
+  <div class="content-card">
+    <p class="calc-heading">Estimated US Final Value Fee Rates by Category</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Standard Rate</th>
+            <th>Store Rate</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CATEGORIES.map((cat) => {
+            const stdTiers = cat.tiers
+              .map((t) =>
+                t.upTo === Infinity
+                  ? `${(t.rate * 100).toFixed(2)}% above`
+                  : `${(t.rate * 100).toFixed(2)}% up to $${t.upTo.toLocaleString()}`
+              )
+              .join(' / ');
+            const storeTiers = cat.tiers
+              .map((t) =>
+                t.upTo === Infinity
+                  ? `${(t.storeRate * 100).toFixed(2)}% above`
+                  : `${(t.storeRate * 100).toFixed(2)}% up to $${t.upTo.toLocaleString()}`
+              )
+              .join(' / ');
+            return (
+              <tr>
+                <td><strong>{cat.label}</strong></td>
+                <td><span class="rate-badge tabular">{stdTiers}</span></td>
+                <td class="tabular">{storeTiers}</td>
+                <td>{cat.description}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>

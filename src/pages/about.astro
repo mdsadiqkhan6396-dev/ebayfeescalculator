@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/calculator.css';
+---
+
+<BaseLayout title="Ebay Fees Calculator" activeNav="about">
+  <h1 class="page-title">Ebay Fees Calculator</h1>
+
+  <div class="info-grid">
+    <div class="content-card">
+      <p class="calc-heading">How Final Value Fees Work</p>
+      <p>
+        eBay calculates Final Value Fees as a percentage of the total amount of the sale:
+        item price, shipping charged to the buyer, and applicable sales tax. Orders up to
+        $10.00 include a $0.30 fixed per-order fee, and orders above $10.00 include a $0.40
+        fixed per-order fee.
+      </p>
+    </div>
+
+    <div class="content-card">
+      <p class="calc-heading">Seller Level Adjustments</p>
+      <p>
+        Top Rated Plus sellers receive a 10% discount on the Final Value Fee percentage
+        portion when meeting handling and return requirements. Below Standard accounts
+        incur an additional 6% surcharge on the total transaction amount.
+      </p>
+    </div>
+
+    <div class="content-card">
+      <p class="calc-heading">Promoted Listings & International Sales</p>
+      <p>
+        Promoted Listing Standard fees apply only when an item sells via an ad click and
+        are charged on the total amount of the sale. International sales typically add a
+        1.65% cross-border fee depending on buyer and seller registration countries.
+      </p>
+    </div>
+
+    <div class="content-card">
+      <p class="calc-heading">Clean URLs & Privacy</p>
+      <p>
+        All calculations run locally in your browser with no query parameters added to
+        the URL. Only your selected light or dark theme preference is saved in your
+        browser storage so it persists across pages and visits.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

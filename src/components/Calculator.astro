@@ -1,0 +1,970 @@
+---
+import { CATEGORIES } from '../data/feeRates';
+---
+
+<section class="calc-workspace" aria-label="eBay fees calculator tool">
+  <!-- Left: Inputs Card -->
+  <div class="card">
+    <p class="calc-heading">
+      <span>Sale Details</span>
+      <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+    </p>
+
+    <div class="preset-bar" aria-label="Quick presets">
+      <button type="button" class="preset-btn" data-preset="25">$25 Item</button>
+      <button type="button" class="preset-btn" data-preset="100">$100 Electronics</button>
+      <button type="button" class="preset-btn" data-preset="250">$250 Sneakers</button>
+      <button type="button" class="preset-btn" data-preset="1200">$1,200 Watch</button>
+    </div>
+
+    <div class="field-grid">
+      <div class="field full">
+        <div class="field-label-row">
+          <label for="sold-price">Sold price</label>
+          <span class="field-live-tag tabular" id="sold-price-tag">$100.00</span>
+        </div>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input
+            type="number"
+            id="sold-price"
+            class="has-prefix tabular"
+            value="100"
+            min="0"
+            max="100000"
+            step="0.01"
+          />
+        </div>
+        <input
+          type="range"
+          id="sold-price-range"
+          class="range-slider"
+          min="5"
+          max="2000"
+          step="1"
+          value="100"
+          aria-label="Sold price slider"
+        />
+      </div>
+
+      <div class="field">
+        <label for="shipping-charged">Shipping charged</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input
+            type="number"
+            id="shipping-charged"
+            class="has-prefix tabular"
+            value="12"
+            min="0"
+            max="10000"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sales-tax">Buyer sales tax</label>
+        <div class="input-wrap">
+          <input
+            type="number"
+            id="sales-tax"
+            class="has-suffix tabular"
+            value="7.5"
+            min="0"
+            max="25"
+            step="0.1"
+          />
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="item-cost">Item cost</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input
+            type="number"
+            id="item-cost"
+            class="has-prefix tabular"
+            value="38"
+            min="0"
+            max="100000"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="shipping-cost">Shipping cost paid</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input
+            type="number"
+            id="shipping-cost"
+            class="has-prefix tabular"
+            value="10.50"
+            min="0"
+            max="10000"
+            step="0.01"
+          />
+        </div>
+      </div>
+    </div>
+
+    <p class="calc-subheading">Category & Seller Settings</p>
+
+    <div class="field-grid">
+      <div class="field full">
+        <label for="category">eBay category</label>
+        <select id="category">
+          {CATEGORIES.map((cat) => (
+            <option value={cat.id}>{cat.label}</option>
+          ))}
+        </select>
+        <p class="field-hint" id="category-hint">{CATEGORIES[0].description}</p>
+      </div>
+
+      <div class="field full">
+        <label id="seller-level-label">Seller performance level</label>
+        <div class="segmented" role="group" aria-labelledby="seller-level-label">
+          <button type="button" class="seg-btn" data-seller-level="below" aria-pressed="false">
+            Below Std
+          </button>
+          <button type="button" class="seg-btn" data-seller-level="standard" aria-pressed="true">
+            Standard
+          </button>
+          <button type="button" class="seg-btn" data-seller-level="top" aria-pressed="false">
+            Top Rated
+          </button>
+        </div>
+      </div>
+
+      <div class="field full">
+        <div class="field-label-row">
+          <label for="ad-rate">Promoted listing ad rate</label>
+          <span class="field-live-tag tabular" id="ad-rate-tag">2.0%</span>
+        </div>
+        <input
+          type="range"
+          id="ad-rate-range"
+          class="range-slider"
+          min="0"
+          max="20"
+          step="0.5"
+          value="2"
+          aria-label="Promoted listing ad rate slider"
+        />
+        <div class="input-wrap" style="margin-top: 6px;">
+          <input
+            type="number"
+            id="ad-rate"
+            class="has-suffix tabular"
+            value="2"
+            min="0"
+            max="100"
+            step="0.5"
+          />
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toggle-list">
+      <label class="toggle-item" for="store-sub">
+        <span class="toggle-item-text">
+          <span class="toggle-item-title">eBay Store subscription</span>
+          <span class="toggle-item-sub">Applies reduced store Final Value Fee tiers</span>
+        </span>
+        <input type="checkbox" id="store-sub" />
+      </label>
+
+      <label class="toggle-item" for="international">
+        <span class="toggle-item-text">
+          <span class="toggle-item-title">International sale (+1.65%)</span>
+          <span class="toggle-item-sub">Adds cross-border fee to total transaction</span>
+        </span>
+        <input type="checkbox" id="international" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Right: Real-Time Visual Results Column -->
+  <div class="results-stack">
+    <!-- KPI Strip -->
+    <div class="kpi-grid" aria-live="polite">
+      <div class="kpi-card profit-positive" id="kpi-profit-card">
+        <span class="kpi-label">Net profit</span>
+        <span class="kpi-value tabular" id="kpi-profit">$0.00</span>
+        <span class="kpi-meta tabular" id="kpi-payout">Payout: $0.00</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Total eBay fees</span>
+        <span class="kpi-value tabular" id="kpi-fees">$0.00</span>
+        <span class="kpi-meta tabular" id="kpi-effective-rate">Effective rate: 0.0%</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Profit margin</span>
+        <span class="kpi-value tabular" id="kpi-margin">0.0%</span>
+        <span class="kpi-meta">Share of revenue</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Return on cost</span>
+        <span class="kpi-value tabular" id="kpi-roi">0.0%</span>
+        <span class="kpi-meta tabular" id="kpi-total-cost">Total cost: $0.00</span>
+      </div>
+    </div>
+
+    <!-- Real-Time Visuals Card -->
+    <div class="card">
+      <p class="calc-heading">
+        <span>Live Revenue Breakdown</span>
+        <span class="field-live-tag tabular" id="total-revenue-label">$112.00</span>
+      </p>
+
+      <div class="visuals-grid">
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 180 180" role="img" aria-label="Revenue breakdown donut chart">
+            <circle class="donut-track" cx="90" cy="90" r="68"></circle>
+            <circle id="seg-profit" class="donut-segment" cx="90" cy="90" r="68" stroke="var(--color-profit)" data-seg="profit"></circle>
+            <circle id="seg-fees" class="donut-segment" cx="90" cy="90" r="68" stroke="var(--color-fee)" data-seg="fees"></circle>
+            <circle id="seg-ad" class="donut-segment" cx="90" cy="90" r="68" stroke="var(--color-ad)" data-seg="ad"></circle>
+            <circle id="seg-item" class="donut-segment" cx="90" cy="90" r="68" stroke="var(--color-item)" data-seg="item"></circle>
+            <circle id="seg-ship" class="donut-segment" cx="90" cy="90" r="68" stroke="var(--color-ship)" data-seg="ship"></circle>
+          </svg>
+          <div class="donut-center">
+            <span class="donut-center-label" id="donut-center-label">Net profit</span>
+            <span class="donut-center-value tabular" id="donut-center-value">$0.00</span>
+            <span class="donut-center-pct tabular" id="donut-center-pct">0.0%</span>
+          </div>
+        </div>
+
+        <div class="legend-list" id="donut-legend">
+          <div class="legend-item" data-seg="profit">
+            <span class="legend-left">
+              <span class="legend-dot" style="background: var(--color-profit);"></span>
+              <span class="legend-name">Net profit</span>
+            </span>
+            <span class="legend-right tabular">
+              <span class="legend-amt" id="leg-profit-amt">$0.00</span>
+              <span class="legend-pct" id="leg-profit-pct">0%</span>
+            </span>
+          </div>
+          <div class="legend-item" data-seg="fees">
+            <span class="legend-left">
+              <span class="legend-dot" style="background: var(--color-fee);"></span>
+              <span class="legend-name">eBay FVF & order fee</span>
+            </span>
+            <span class="legend-right tabular">
+              <span class="legend-amt" id="leg-fees-amt">$0.00</span>
+              <span class="legend-pct" id="leg-fees-pct">0%</span>
+            </span>
+          </div>
+          <div class="legend-item" data-seg="ad">
+            <span class="legend-left">
+              <span class="legend-dot" style="background: var(--color-ad);"></span>
+              <span class="legend-name">Promoted ad fee</span>
+            </span>
+            <span class="legend-right tabular">
+              <span class="legend-amt" id="leg-ad-amt">$0.00</span>
+              <span class="legend-pct" id="leg-ad-pct">0%</span>
+            </span>
+          </div>
+          <div class="legend-item" data-seg="item">
+            <span class="legend-left">
+              <span class="legend-dot" style="background: var(--color-item);"></span>
+              <span class="legend-name">Item cost</span>
+            </span>
+            <span class="legend-right tabular">
+              <span class="legend-amt" id="leg-item-amt">$0.00</span>
+              <span class="legend-pct" id="leg-item-pct">0%</span>
+            </span>
+          </div>
+          <div class="legend-item" data-seg="ship">
+            <span class="legend-left">
+              <span class="legend-dot" style="background: var(--color-ship);"></span>
+              <span class="legend-name">Shipping paid</span>
+            </span>
+            <span class="legend-right tabular">
+              <span class="legend-amt" id="leg-ship-amt">$0.00</span>
+              <span class="legend-pct" id="leg-ship-pct">0%</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stacked Proportional Bar -->
+      <div class="stacked-bar-section">
+        <div class="stacked-bar-header">
+          <span>Every $1.00 of revenue</span>
+          <span class="tabular" id="per-dollar-summary">Profit $0.00 | Fees $0.00</span>
+        </div>
+        <div class="stacked-bar" aria-hidden="true">
+          <div id="bar-profit" class="stacked-seg" style="background: var(--color-profit); width: 25%;"></div>
+          <div id="bar-fees" class="stacked-seg" style="background: var(--color-fee); width: 15%;"></div>
+          <div id="bar-ad" class="stacked-seg" style="background: var(--color-ad); width: 5%;"></div>
+          <div id="bar-item" class="stacked-seg" style="background: var(--color-item); width: 35%;"></div>
+          <div id="bar-ship" class="stacked-seg" style="background: var(--color-ship); width: 20%;"></div>
+        </div>
+      </div>
+
+      <!-- Live Margin Gauge & Price Targets -->
+      <div class="gauge-row">
+        <svg class="gauge-svg" viewBox="0 0 160 95" role="img" aria-label="Profit margin gauge">
+          <path class="gauge-track" d="M 20 80 A 60 60 0 0 1 140 80"></path>
+          <path id="gauge-fill" class="gauge-fill" d="M 20 80 A 60 60 0 0 1 140 80" stroke="var(--color-profit)"></path>
+          <text id="gauge-text" x="80" y="70" text-anchor="middle" fill="var(--text-primary)" font-size="22" font-weight="800">0%</text>
+          <text x="80" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">Margin health</text>
+        </svg>
+
+        <div>
+          <p class="gauge-info-title" id="margin-status-title">Healthy margin</p>
+          <p class="gauge-info-desc" id="margin-status-desc">Adjust your sold price or costs to see instant margin targets.</p>
+          <div class="gauge-pills tabular">
+            <span class="target-pill">Break-even: <strong id="target-breakeven">$0.00</strong></span>
+            <span class="target-pill">20% margin: <strong id="target-20">$0.00</strong></span>
+            <span class="target-pill">30% margin: <strong id="target-30">$0.00</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Fee Breakdown -->
+    <div class="card">
+      <p class="calc-heading">Detailed Payout & Fee Breakdown</p>
+      <div class="breakdown-list tabular">
+        <div class="breakdown-row">
+          <span class="breakdown-name">Total revenue (item + shipping charged)</span>
+          <span class="breakdown-val" id="bd-revenue">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name">Buyer sales tax (basis for fees only)</span>
+          <span class="breakdown-val" id="bd-tax">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name">Fee calculation base</span>
+          <span class="breakdown-val" id="bd-fee-base">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name" id="bd-fvf-label">Final value fee</span>
+          <span class="breakdown-val is-negative" id="bd-fvf">-$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name">Fixed per-order fee</span>
+          <span class="breakdown-val is-negative" id="bd-order-fee">-$0.00</span>
+        </div>
+        <div class="breakdown-row" id="bd-intl-row" hidden>
+          <span class="breakdown-name">International fee (1.65%)</span>
+          <span class="breakdown-val is-negative" id="bd-intl">-$0.00</span>
+        </div>
+        <div class="breakdown-row" id="bd-status-row" hidden>
+          <span class="breakdown-name" id="bd-status-label">Seller level adjustment</span>
+          <span class="breakdown-val" id="bd-status-val">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name">Promoted listing ad fee</span>
+          <span class="breakdown-val is-negative" id="bd-ad">-$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name">eBay payout (before item & shipping cost)</span>
+          <span class="breakdown-val" id="bd-payout">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-name">Item cost + shipping paid</span>
+          <span class="breakdown-val is-negative" id="bd-costs">-$0.00</span>
+        </div>
+        <div class="breakdown-row is-total">
+          <span class="breakdown-name">Net profit</span>
+          <span class="breakdown-val is-positive" id="bd-net">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Full-Width Real-Time Price Sensitivity Curve -->
+<section class="card sensitivity-card" aria-label="Price sensitivity chart">
+  <p class="calc-heading">
+    <span>Profit vs. Sold Price</span>
+    <span class="field-live-tag tabular" id="curve-current-label">Current: $100.00</span>
+  </p>
+  <div class="sensitivity-wrap">
+    <svg id="sensitivity-svg" class="sensitivity-svg" viewBox="0 0 840 240" role="img" aria-label="Line chart of net profit across different sold prices">
+      <defs>
+        <linearGradient id="profit-area-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.24"></stop>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"></stop>
+        </linearGradient>
+      </defs>
+      <g id="chart-grid"></g>
+      <line id="chart-zero-line" class="chart-zero-line" x1="60" y1="120" x2="812" y2="120"></line>
+      <path id="chart-area" class="chart-area" d=""></path>
+      <path id="chart-line" class="chart-line" d=""></path>
+      <line id="chart-marker-line" class="chart-marker-line" x1="400" y1="20" x2="400" y2="205"></line>
+      <circle id="chart-marker-dot" class="chart-marker-dot" cx="400" cy="100" r="6"></circle>
+      <g id="chart-labels"></g>
+    </svg>
+  </div>
+  <div class="sensitivity-meta tabular">
+    <span>Break-even price: <strong id="meta-breakeven">$0.00</strong></span>
+    <span>Profit at +$20: <strong id="meta-plus20">$0.00</strong></span>
+    <span>Profit at -$20: <strong id="meta-minus20">$0.00</strong></span>
+  </div>
+</section>
+
+<script>
+  import {
+    CATEGORIES,
+    DEFAULT_PER_ORDER_HIGH,
+    DEFAULT_PER_ORDER_LOW,
+    INTERNATIONAL_SURCHARGE,
+    BELOW_STANDARD_SURCHARGE,
+    TOP_RATED_DISCOUNT,
+  } from '../data/feeRates';
+
+  interface CalcInput {
+    soldPrice: number;
+    shippingCharged: number;
+    salesTaxPct: number;
+    itemCost: number;
+    shippingCost: number;
+    categoryId: string;
+    storeSub: boolean;
+    sellerLevel: 'below' | 'standard' | 'top';
+    adRatePct: number;
+    international: boolean;
+  }
+
+  interface CalcResult {
+    revenue: number;
+    salesTax: number;
+    feeBase: number;
+    baseFvf: number;
+    sellerAdj: number;
+    fvfAfterAdj: number;
+    orderFee: number;
+    intlFee: number;
+    adFee: number;
+    totalFees: number;
+    payout: number;
+    totalCost: number;
+    netProfit: number;
+    marginPct: number;
+    roiPct: number;
+    effectiveRatePct: number;
+  }
+
+  const fmt = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  function formatMoney(v: number): string {
+    return fmt.format(v);
+  }
+
+  function formatSignedMoney(v: number): string {
+    if (v < 0) return `-${fmt.format(Math.abs(v))}`;
+    return fmt.format(v);
+  }
+
+  function computeFees(input: CalcInput): CalcResult {
+    const cat = CATEGORIES.find((c) => c.id === input.categoryId) ?? CATEGORIES[0];
+    const soldPrice = Math.max(0, input.soldPrice);
+    const shippingCharged = Math.max(0, input.shippingCharged);
+    const revenue = soldPrice + shippingCharged;
+    const salesTax = revenue * (Math.max(0, input.salesTaxPct) / 100);
+    const feeBase = revenue + salesTax;
+
+    // Tiered Final Value Fee calculation
+    let baseFvf = 0;
+    let remaining = feeBase;
+    let prevCap = 0;
+    for (const tier of cat.tiers) {
+      if (remaining <= 0) break;
+      const slice = Math.min(remaining, tier.upTo - prevCap);
+      const rate = input.storeSub ? tier.storeRate : tier.rate;
+      baseFvf += slice * rate;
+      remaining -= slice;
+      prevCap = tier.upTo;
+    }
+
+    let sellerAdj = 0;
+    if (input.sellerLevel === 'below') {
+      sellerAdj = feeBase * BELOW_STANDARD_SURCHARGE;
+    } else if (input.sellerLevel === 'top') {
+      sellerAdj = -baseFvf * TOP_RATED_DISCOUNT;
+    }
+
+    const fvfAfterAdj = Math.max(0, baseFvf + sellerAdj);
+    const orderFee =
+      revenue <= 0
+        ? 0
+        : feeBase <= 10
+          ? (cat.perOrderFeeLow ?? DEFAULT_PER_ORDER_LOW)
+          : (cat.perOrderFeeHigh ?? DEFAULT_PER_ORDER_HIGH);
+
+    const intlFee = input.international ? feeBase * INTERNATIONAL_SURCHARGE : 0;
+    const adFee = feeBase * (Math.max(0, input.adRatePct) / 100);
+
+    const totalFees = fvfAfterAdj + orderFee + intlFee + adFee;
+    const payout = revenue - totalFees;
+    const totalCost = Math.max(0, input.itemCost) + Math.max(0, input.shippingCost);
+    const netProfit = payout - totalCost;
+
+    const marginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+    const roiPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+    const effectiveRatePct = revenue > 0 ? (totalFees / revenue) * 100 : 0;
+
+    return {
+      revenue,
+      salesTax,
+      feeBase,
+      baseFvf,
+      sellerAdj,
+      fvfAfterAdj,
+      orderFee,
+      intlFee,
+      adFee,
+      totalFees,
+      payout,
+      totalCost,
+      netProfit,
+      marginPct,
+      roiPct,
+      effectiveRatePct,
+    };
+  }
+
+  function solveTargetPrice(input: CalcInput, targetMarginRatio: number): number {
+    let low = 0;
+    let high = Math.max(200, (input.itemCost + input.shippingCost + 50) * 6);
+    for (let i = 0; i < 40; i++) {
+      const mid = (low + high) / 2;
+      const r = computeFees({ ...input, soldPrice: mid });
+      const targetProfit = r.revenue * targetMarginRatio;
+      if (r.netProfit < targetProfit) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return high;
+  }
+
+  // DOM References
+  const elSoldPrice = document.getElementById('sold-price') as HTMLInputElement;
+  const elSoldPriceRange = document.getElementById('sold-price-range') as HTMLInputElement;
+  const elSoldPriceTag = document.getElementById('sold-price-tag')!;
+  const elShippingCharged = document.getElementById('shipping-charged') as HTMLInputElement;
+  const elSalesTax = document.getElementById('sales-tax') as HTMLInputElement;
+  const elItemCost = document.getElementById('item-cost') as HTMLInputElement;
+  const elShippingCost = document.getElementById('shipping-cost') as HTMLInputElement;
+  const elCategory = document.getElementById('category') as HTMLSelectElement;
+  const elCategoryHint = document.getElementById('category-hint')!;
+  const elAdRate = document.getElementById('ad-rate') as HTMLInputElement;
+  const elAdRateRange = document.getElementById('ad-rate-range') as HTMLInputElement;
+  const elAdRateTag = document.getElementById('ad-rate-tag')!;
+  const elStoreSub = document.getElementById('store-sub') as HTMLInputElement;
+  const elInternational = document.getElementById('international') as HTMLInputElement;
+  const sellerButtons = document.querySelectorAll<HTMLButtonElement>('[data-seller-level]');
+  const presetButtons = document.querySelectorAll<HTMLButtonElement>('[data-preset]');
+  const resetBtn = document.getElementById('reset-calc')!;
+
+  let sellerLevel: 'below' | 'standard' | 'top' = 'standard';
+  let activeSeg: string | null = null;
+  let lastSegmentData: Record<string, { label: string; value: number; pct: number; color: string }> = {};
+
+  function getInput(): CalcInput {
+    return {
+      soldPrice: parseFloat(elSoldPrice.value) || 0,
+      shippingCharged: parseFloat(elShippingCharged.value) || 0,
+      salesTaxPct: parseFloat(elSalesTax.value) || 0,
+      itemCost: parseFloat(elItemCost.value) || 0,
+      shippingCost: parseFloat(elShippingCost.value) || 0,
+      categoryId: elCategory.value,
+      storeSub: elStoreSub.checked,
+      sellerLevel,
+      adRatePct: parseFloat(elAdRate.value) || 0,
+      international: elInternational.checked,
+    };
+  }
+
+  function updateDonutCenter(key: string | null, res: CalcResult) {
+    const labelEl = document.getElementById('donut-center-label')!;
+    const valueEl = document.getElementById('donut-center-value')!;
+    const pctEl = document.getElementById('donut-center-pct')!;
+
+    if (key && lastSegmentData[key]) {
+      const seg = lastSegmentData[key];
+      labelEl.textContent = seg.label;
+      valueEl.textContent = formatMoney(seg.value);
+      pctEl.textContent = `${seg.pct.toFixed(1)}%`;
+      pctEl.style.color = seg.color;
+    } else {
+      labelEl.textContent = res.netProfit >= 0 ? 'Net profit' : 'Net loss';
+      valueEl.textContent = formatSignedMoney(res.netProfit);
+      pctEl.textContent = `${res.marginPct.toFixed(1)}%`;
+      pctEl.style.color = res.netProfit >= 0 ? 'var(--color-profit)' : 'var(--color-loss)';
+    }
+  }
+
+  function renderSensitivityChart(input: CalcInput, currentRes: CalcResult, breakEven: number) {
+    const gridG = document.getElementById('chart-grid')!;
+    const labelsG = document.getElementById('chart-labels')!;
+    const zeroLine = document.getElementById('chart-zero-line')!;
+    const areaPath = document.getElementById('chart-area')!;
+    const linePath = document.getElementById('chart-line')!;
+    const markerLine = document.getElementById('chart-marker-line')!;
+    const markerDot = document.getElementById('chart-marker-dot')!;
+
+    const padLeft = 62;
+    const padRight = 28;
+    const padTop = 22;
+    const padBottom = 34;
+    const width = 840;
+    const height = 240;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+
+    const basePrice = Math.max(10, input.soldPrice);
+    const minP = Math.max(0, Math.floor(basePrice * 0.4));
+    const maxP = Math.ceil(basePrice * 1.8);
+    const steps = 28;
+
+    const points: { price: number; profit: number }[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const p = minP + ((maxP - minP) * i) / steps;
+      const r = computeFees({ ...input, soldPrice: p });
+      points.push({ price: p, profit: r.netProfit });
+    }
+
+    let minY = Math.min(0, ...points.map((pt) => pt.profit));
+    let maxY = Math.max(10, ...points.map((pt) => pt.profit));
+    const yPad = (maxY - minY) * 0.12 || 10;
+    minY -= yPad;
+    maxY += yPad;
+
+    const xOf = (p: number) => padLeft + ((p - minP) / (maxP - minP || 1)) * plotW;
+    const yOf = (val: number) => padTop + ((maxY - val) / (maxY - minY || 1)) * plotH;
+
+    // Grid lines
+    let gridHtml = '';
+    let labelHtml = '';
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const val = minY + ((maxY - minY) * i) / yTicks;
+      const y = yOf(val);
+      gridHtml += `<line class="chart-grid-line" x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" />`;
+      labelHtml += `<text class="chart-axis-text" x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${val < 0 ? '-' : ''}$${Math.abs(Math.round(val))}</text>`;
+    }
+
+    const xTicks = 5;
+    for (let i = 0; i <= xTicks; i++) {
+      const p = minP + ((maxP - minP) * i) / xTicks;
+      const x = xOf(p);
+      labelHtml += `<text class="chart-axis-text" x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle">$${Math.round(p)}</text>`;
+    }
+
+    gridG.innerHTML = gridHtml;
+    labelsG.innerHTML = labelHtml;
+
+    const zeroY = Math.min(padTop + plotH, Math.max(padTop, yOf(0)));
+    zeroLine.setAttribute('y1', zeroY.toFixed(1));
+    zeroLine.setAttribute('y2', zeroY.toFixed(1));
+    zeroLine.setAttribute('x1', String(padLeft));
+    zeroLine.setAttribute('x2', String(width - padRight));
+
+    const dLine = points
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xOf(pt.price).toFixed(1)} ${yOf(pt.profit).toFixed(1)}`)
+      .join(' ');
+    const dArea = `${dLine} L ${xOf(maxP).toFixed(1)} ${zeroY.toFixed(1)} L ${xOf(minP).toFixed(1)} ${zeroY.toFixed(1)} Z`;
+
+    linePath.setAttribute('d', dLine);
+    areaPath.setAttribute('d', dArea);
+
+    const cx = xOf(Math.min(maxP, Math.max(minP, input.soldPrice)));
+    const cy = yOf(currentRes.netProfit);
+    markerLine.setAttribute('x1', cx.toFixed(1));
+    markerLine.setAttribute('x2', cx.toFixed(1));
+    markerLine.setAttribute('y1', String(padTop));
+    markerLine.setAttribute('y2', String(padTop + plotH));
+    markerDot.setAttribute('cx', cx.toFixed(1));
+    markerDot.setAttribute('cy', cy.toFixed(1));
+    markerDot.setAttribute(
+      'fill',
+      currentRes.netProfit >= 0 ? 'var(--color-profit)' : 'var(--color-loss)'
+    );
+
+    const plus20 = computeFees({ ...input, soldPrice: input.soldPrice + 20 }).netProfit;
+    const minus20 = computeFees({ ...input, soldPrice: Math.max(0, input.soldPrice - 20) }).netProfit;
+    document.getElementById('curve-current-label')!.textContent = `Current: ${formatMoney(input.soldPrice)}`;
+    document.getElementById('meta-breakeven')!.textContent = formatMoney(breakEven);
+    document.getElementById('meta-plus20')!.textContent = formatSignedMoney(plus20);
+    document.getElementById('meta-minus20')!.textContent = formatSignedMoney(minus20);
+  }
+
+  function render() {
+    const input = getInput();
+    const res = computeFees(input);
+    const cat = CATEGORIES.find((c) => c.id === input.categoryId) ?? CATEGORIES[0];
+
+    // Live input tags
+    elSoldPriceTag.textContent = formatMoney(input.soldPrice);
+    elAdRateTag.textContent = `${input.adRatePct.toFixed(1)}%`;
+    elCategoryHint.textContent = cat.description;
+
+    // KPI Cards
+    const profitCard = document.getElementById('kpi-profit-card')!;
+    profitCard.classList.toggle('profit-positive', res.netProfit >= 0);
+    profitCard.classList.toggle('profit-negative', res.netProfit < 0);
+
+    document.getElementById('kpi-profit')!.textContent = formatSignedMoney(res.netProfit);
+    document.getElementById('kpi-payout')!.textContent = `Payout: ${formatMoney(res.payout)}`;
+    document.getElementById('kpi-fees')!.textContent = formatMoney(res.totalFees);
+    document.getElementById('kpi-effective-rate')!.textContent = `Effective rate: ${res.effectiveRatePct.toFixed(1)}%`;
+    document.getElementById('kpi-margin')!.textContent = `${res.marginPct.toFixed(1)}%`;
+    document.getElementById('kpi-roi')!.textContent = `${res.roiPct.toFixed(1)}%`;
+    document.getElementById('kpi-total-cost')!.textContent = `Total cost: ${formatMoney(res.totalCost)}`;
+    document.getElementById('total-revenue-label')!.textContent = formatMoney(res.revenue);
+
+    // Donut & Stacked Bar calculations (non-negative visual shares)
+    const positiveProfit = Math.max(0, res.netProfit);
+    const ebayCoreFees = res.fvfAfterAdj + res.orderFee + res.intlFee;
+    const totalVisual = Math.max(
+      0.01,
+      positiveProfit + ebayCoreFees + res.adFee + Math.max(0, input.itemCost) + Math.max(0, input.shippingCost)
+    );
+
+    const segments = [
+      { key: 'profit', label: 'Net profit', value: positiveProfit, color: 'var(--color-profit)' },
+      { key: 'fees', label: 'eBay fees', value: ebayCoreFees, color: 'var(--color-fee)' },
+      { key: 'ad', label: 'Ad fee', value: res.adFee, color: 'var(--color-ad)' },
+      { key: 'item', label: 'Item cost', value: Math.max(0, input.itemCost), color: 'var(--color-item)' },
+      { key: 'ship', label: 'Shipping paid', value: Math.max(0, input.shippingCost), color: 'var(--color-ship)' },
+    ];
+
+    const circumference = 2 * Math.PI * 68;
+    let offset = 0;
+
+    for (const seg of segments) {
+      const share = seg.value / totalVisual;
+      const pct = share * 100;
+      const dashLen = share * circumference;
+
+      const circle = document.getElementById(`seg-${seg.key}`)!;
+      circle.setAttribute('stroke-dasharray', `${dashLen.toFixed(2)} ${circumference.toFixed(2)}`);
+      circle.setAttribute('stroke-dashoffset', `${(-offset).toFixed(2)}`);
+      offset += dashLen;
+
+      const bar = document.getElementById(`bar-${seg.key}`) as HTMLElement;
+      bar.style.width = `${pct.toFixed(2)}%`;
+
+      document.getElementById(`leg-${seg.key}-amt`)!.textContent =
+        seg.key === 'profit' ? formatSignedMoney(res.netProfit) : formatMoney(seg.value);
+      document.getElementById(`leg-${seg.key}-pct`)!.textContent = `${pct.toFixed(1)}%`;
+
+      lastSegmentData[seg.key] = {
+        label: seg.label,
+        value: seg.key === 'profit' ? res.netProfit : seg.value,
+        pct: seg.key === 'profit' && res.revenue > 0 ? res.marginPct : pct,
+        color: seg.color,
+      };
+    }
+
+    updateDonutCenter(activeSeg, res);
+
+    // Per $1.00 summary
+    const revBase = res.revenue > 0 ? res.revenue : 1;
+    document.getElementById('per-dollar-summary')!.textContent =
+      `Profit ${formatSignedMoney(res.netProfit / revBase)} | Fees ${formatMoney(res.totalFees / revBase)}`;
+
+    // Margin Gauge
+    const gaugeFill = document.getElementById('gauge-fill')!;
+    const gaugeText = document.getElementById('gauge-text')!;
+    const arcLen = Math.PI * 60;
+    const clampedMargin = Math.max(0, Math.min(60, res.marginPct));
+    const fillRatio = clampedMargin / 60;
+    gaugeFill.setAttribute('stroke-dasharray', `${arcLen.toFixed(2)}`);
+    gaugeFill.setAttribute('stroke-dashoffset', `${(arcLen * (1 - fillRatio)).toFixed(2)}`);
+
+    let statusTitle = 'Healthy margin';
+    let statusDesc = 'Your margin covers fees and leaves solid room for returns or discounts.';
+    let gaugeColor = 'var(--color-profit)';
+
+    if (res.netProfit < 0) {
+      statusTitle = 'Operating at a loss';
+      statusDesc = 'Raise your sold price or lower costs and ad rate to reach break-even.';
+      gaugeColor = 'var(--color-loss)';
+    } else if (res.marginPct < 15) {
+      statusTitle = 'Thin margin';
+      statusDesc = 'Small price drops or extra shipping costs could erase your profit.';
+      gaugeColor = 'var(--color-ad)';
+    } else if (res.marginPct >= 35) {
+      statusTitle = 'Strong margin';
+      statusDesc = 'Excellent unit economics with room to run promoted listings.';
+      gaugeColor = 'var(--color-profit)';
+    }
+
+    gaugeFill.setAttribute('stroke', gaugeColor);
+    gaugeText.textContent = `${Math.round(res.marginPct)}%`;
+    document.getElementById('margin-status-title')!.textContent = statusTitle;
+    document.getElementById('margin-status-desc')!.textContent = statusDesc;
+
+    // Targets
+    const breakEven = solveTargetPrice(input, 0);
+    const target20 = solveTargetPrice(input, 0.2);
+    const target30 = solveTargetPrice(input, 0.3);
+    document.getElementById('target-breakeven')!.textContent = formatMoney(breakEven);
+    document.getElementById('target-20')!.textContent = formatMoney(target20);
+    document.getElementById('target-30')!.textContent = formatMoney(target30);
+
+    // Breakdown Table
+    document.getElementById('bd-revenue')!.textContent = formatMoney(res.revenue);
+    document.getElementById('bd-tax')!.textContent = formatMoney(res.salesTax);
+    document.getElementById('bd-fee-base')!.textContent = formatMoney(res.feeBase);
+    document.getElementById('bd-fvf-label')!.textContent = `Final value fee (${cat.label})`;
+    document.getElementById('bd-fvf')!.textContent = `-${formatMoney(res.baseFvf)}`;
+    document.getElementById('bd-order-fee')!.textContent = `-${formatMoney(res.orderFee)}`;
+
+    const intlRow = document.getElementById('bd-intl-row')!;
+    intlRow.hidden = !input.international;
+    document.getElementById('bd-intl')!.textContent = `-${formatMoney(res.intlFee)}`;
+
+    const statusRow = document.getElementById('bd-status-row')!;
+    const statusLabel = document.getElementById('bd-status-label')!;
+    const statusVal = document.getElementById('bd-status-val')!;
+    if (input.sellerLevel === 'standard') {
+      statusRow.hidden = true;
+    } else if (input.sellerLevel === 'top') {
+      statusRow.hidden = false;
+      statusLabel.textContent = 'Top Rated Plus discount (10% off FVF)';
+      statusVal.textContent = `+${formatMoney(Math.abs(res.sellerAdj))}`;
+      statusVal.className = 'breakdown-val is-positive';
+    } else {
+      statusRow.hidden = false;
+      statusLabel.textContent = 'Below Standard surcharge (+6%)';
+      statusVal.textContent = `-${formatMoney(res.sellerAdj)}`;
+      statusVal.className = 'breakdown-val is-negative';
+    }
+
+    document.getElementById('bd-ad')!.textContent = `-${formatMoney(res.adFee)}`;
+    document.getElementById('bd-payout')!.textContent = formatMoney(res.payout);
+    document.getElementById('bd-costs')!.textContent = `-${formatMoney(res.totalCost)}`;
+
+    const bdNet = document.getElementById('bd-net')!;
+    bdNet.textContent = formatSignedMoney(res.netProfit);
+    bdNet.className = `breakdown-val ${res.netProfit >= 0 ? 'is-positive' : 'is-negative'}`;
+
+    renderSensitivityChart(input, res, breakEven);
+  }
+
+  // Sync sliders and inputs
+  elSoldPrice.addEventListener('input', () => {
+    const val = Math.max(0, Math.min(2000, parseFloat(elSoldPrice.value) || 0));
+    elSoldPriceRange.value = String(val);
+    render();
+  });
+
+  elSoldPriceRange.addEventListener('input', () => {
+    elSoldPrice.value = elSoldPriceRange.value;
+    render();
+  });
+
+  elAdRate.addEventListener('input', () => {
+    const val = Math.max(0, Math.min(20, parseFloat(elAdRate.value) || 0));
+    elAdRateRange.value = String(val);
+    render();
+  });
+
+  elAdRateRange.addEventListener('input', () => {
+    elAdRate.value = elAdRateRange.value;
+    render();
+  });
+
+  [elShippingCharged, elSalesTax, elItemCost, elShippingCost, elCategory, elStoreSub, elInternational].forEach(
+    (el) => el.addEventListener('input', render)
+  );
+
+  // Segmented seller buttons
+  sellerButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sellerLevel = btn.dataset.sellerLevel as 'below' | 'standard' | 'top';
+      sellerButtons.forEach((b) =>
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')
+      );
+      render();
+    });
+  });
+
+  // Quick Presets
+  const presets: Record<string, Partial<CalcInput>> = {
+    '25': { soldPrice: 25, shippingCharged: 6, itemCost: 7, shippingCost: 4.9, categoryId: 'most', adRatePct: 0 },
+    '100': { soldPrice: 100, shippingCharged: 12, itemCost: 38, shippingCost: 10.5, categoryId: 'electronics', adRatePct: 2 },
+    '250': { soldPrice: 250, shippingCharged: 15, itemCost: 140, shippingCost: 14, categoryId: 'sneakers', adRatePct: 3 },
+    '1200': { soldPrice: 1200, shippingCharged: 25, itemCost: 780, shippingCost: 22, categoryId: 'watches', adRatePct: 1 },
+  };
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = presets[btn.dataset.preset || ''];
+      if (!p) return;
+      if (p.soldPrice !== undefined) {
+        elSoldPrice.value = String(p.soldPrice);
+        elSoldPriceRange.value = String(Math.min(2000, p.soldPrice));
+      }
+      if (p.shippingCharged !== undefined) elShippingCharged.value = String(p.shippingCharged);
+      if (p.itemCost !== undefined) elItemCost.value = String(p.itemCost);
+      if (p.shippingCost !== undefined) elShippingCost.value = String(p.shippingCost);
+      if (p.categoryId) elCategory.value = p.categoryId;
+      if (p.adRatePct !== undefined) {
+        elAdRate.value = String(p.adRatePct);
+        elAdRateRange.value = String(Math.min(20, p.adRatePct));
+      }
+      render();
+    });
+  });
+
+  // Reset
+  resetBtn.addEventListener('click', () => {
+    elSoldPrice.value = '100';
+    elSoldPriceRange.value = '100';
+    elShippingCharged.value = '12';
+    elSalesTax.value = '7.5';
+    elItemCost.value = '38';
+    elShippingCost.value = '10.50';
+    elCategory.value = 'most';
+    elAdRate.value = '2';
+    elAdRateRange.value = '2';
+    elStoreSub.checked = false;
+    elInternational.checked = false;
+    sellerLevel = 'standard';
+    sellerButtons.forEach((b) =>
+      b.setAttribute('aria-pressed', b.dataset.sellerLevel === 'standard' ? 'true' : 'false')
+    );
+    render();
+  });
+
+  // Interactive hover sync between donut segments & legend
+  document.querySelectorAll<HTMLElement>('[data-seg]').forEach((el) => {
+    const key = el.dataset.seg || '';
+    el.addEventListener('mouseenter', () => {
+      activeSeg = key;
+      document.querySelectorAll(`[data-seg="${key}"]`).forEach((n) => n.classList.add('is-active'));
+      updateDonutCenter(key, computeFees(getInput()));
+    });
+    el.addEventListener('mouseleave', () => {
+      activeSeg = null;
+      document.querySelectorAll(`[data-seg="${key}"]`).forEach((n) => n.classList.remove('is-active'));
+      updateDonutCenter(null, computeFees(getInput()));
+    });
+  });
+
+  // Initial render
+  render();
+</script>
