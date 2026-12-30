@@ -1,10 +1,10 @@
 export const SITE_CONFIG = {
   name: 'Ebay Fees Calculator',
   legalName: 'Ebay Fees Calculator',
-  url: 'https://ebayfeescalculator.com',
+  url: 'https://ebayfeescalculator.online',
   locale: 'en',
   ogLocale: 'en_US',
-  contactEmail: 'contact@ebayfeescalculator.com',
+  contactEmail: 'contact@ebayfeescalculator.online',
   logoPath: '/favicon.svg',
   ogImagePath: '/og-image.svg',
   ogImageWidth: 1200,

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ebayfeescalculator.com/sitemap-index.xml
+Sitemap: https://ebayfeescalculator.online/sitemap-index.xml
