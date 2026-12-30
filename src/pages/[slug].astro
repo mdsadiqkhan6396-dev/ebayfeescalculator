@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SubCalculator from '../components/SubCalculator.astro';
+import { SUB_CALCULATORS, type SubCalculatorConfig } from '../data/subCalculators';
+import '../styles/calculator.css';
+import '../styles/subcalc.css';
+
+export function getStaticPaths() {
+  return SUB_CALCULATORS.map((calc) => ({
+    params: { slug: calc.slug },
+    props: { calc },
+  }));
+}
+
+interface Props {
+  calc: SubCalculatorConfig;
+}
+
+const { calc } = Astro.props;
+---
+
+<BaseLayout title={calc.title} activeNav="calculators">
+  <h1 class="page-title">{calc.title}</h1>
+  <SubCalculator config={calc} />
+</BaseLayout>

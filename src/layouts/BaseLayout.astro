@@ -3,7 +3,7 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
-  activeNav?: 'calculator' | 'fee-rates' | 'about';
+  activeNav?: 'calculator' | 'calculators' | 'fee-rates' | 'about';
 }
 
 const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props;
@@ -54,6 +54,9 @@ const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props
         <nav class="desktop-nav" aria-label="Primary">
           <a href="/" class:list={['nav-link', { active: activeNav === 'calculator' }]}>
             Calculator
+          </a>
+          <a href="/calculators/" class:list={['nav-link', { active: activeNav === 'calculators' }]}>
+            All Calculators
           </a>
           <a href="/fee-rates/" class:list={['nav-link', { active: activeNav === 'fee-rates' }]}>
             Fee Rates
@@ -138,6 +141,9 @@ const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props
           <a href="/" class:list={['nav-link', { active: activeNav === 'calculator' }]}>
             Calculator
           </a>
+          <a href="/calculators/" class:list={['nav-link', { active: activeNav === 'calculators' }]}>
+            All Calculators
+          </a>
           <a href="/fee-rates/" class:list={['nav-link', { active: activeNav === 'fee-rates' }]}>
             Fee Rates
           </a>
@@ -203,6 +209,7 @@ const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props
         <span>Ebay Fees Calculator — Estimated US seller fee rates for planning.</span>
         <div class="footer-links">
           <a href="/">Calculator</a>
+          <a href="/calculators/">All Calculators</a>
           <a href="/fee-rates/">Fee Rates</a>
           <a href="/about/">About</a>
         </div>

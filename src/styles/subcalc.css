@@ -1,0 +1,232 @@
+/* Sub-Calculator Specialized Visuals */
+.sub-visual-box {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* Comparison & Ranked Horizontal Bars */
+.bar-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bar-compare-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar-compare-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.bar-compare-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.winner-badge {
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-profit-soft);
+  color: var(--color-profit);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bar-compare-val {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.bar-compare-track {
+  width: 100%;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.bar-compare-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
+  min-width: 4px;
+}
+
+/* Bracket Slices */
+.bracket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bracket-row {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.bracket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.bracket-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.bracket-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
+}
+
+/* Waterfall SVG */
+.waterfall-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Radial Meter */
+.radial-wrap {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.radial-svg {
+  width: 180px;
+  height: 180px;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Directory Hub */
+.dir-group {
+  margin-bottom: 32px;
+}
+
+.dir-group-title {
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.dir-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.dir-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.dir-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.dir-card-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dir-card-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.related-links {
+  margin-top: 24px;
+}
+
+.related-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.related-pill {
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.related-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Quota Meter */
+.quota-meter-box {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.quota-track {
+  width: 100%;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.quota-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease, background-color 0.25s ease;
+}
+
+@media (max-width: 640px) {
+  .radial-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+}

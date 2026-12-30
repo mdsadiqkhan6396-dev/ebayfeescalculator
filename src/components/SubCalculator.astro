@@ -1,0 +1,734 @@
+---
+import type { SubCalculatorConfig } from '../data/subCalculators';
+import { SUB_CALCULATORS } from '../data/subCalculators';
+
+interface Props {
+  config: SubCalculatorConfig;
+}
+
+const { config } = Astro.props;
+const related = SUB_CALCULATORS.filter(
+  (item) => item.group === config.group && item.slug !== config.slug
+).slice(0, 6);
+
+const configJson = JSON.stringify(config);
+---
+
+<section
+  class="calc-workspace"
+  id="subcalc-root"
+  data-config={configJson}
+  aria-label={config.title}
+>
+  <!-- Left: Inputs Card -->
+  <div class="card">
+    <p class="calc-heading">
+      <span>Calculator Inputs</span>
+      <button type="button" class="reset-btn" id="sc-reset">Reset</button>
+    </p>
+
+    <div class="preset-bar" aria-label="Quick presets">
+      {config.presets.map((p, idx) => (
+        <button type="button" class="preset-btn" data-sc-preset={String(idx)}>
+          {p.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="field-grid">
+      <div class="field full">
+        <div class="field-label-row">
+          <label for="sc-sold">{config.soldPriceLabel ?? 'Sold price'}</label>
+          <span class="field-live-tag tabular" id="sc-sold-tag"></span>
+        </div>
+        <div class="input-wrap">
+          <span class="input-prefix">{config.visualType === 'quota-curve' ? '#' : config.currency}</span>
+          <input
+            type="number"
+            id="sc-sold"
+            class="has-prefix tabular"
+            value={config.defaults.soldPrice}
+            min="0"
+            max="1000000"
+            step={config.visualType === 'quota-curve' ? '1' : '0.01'}
+          />
+        </div>
+        <input
+          type="range"
+          id="sc-sold-range"
+          class="range-slider"
+          min="0"
+          max={Math.max(500, Math.round(config.defaults.soldPrice * 2.5))}
+          step={config.visualType === 'quota-curve' ? '1' : Math.max(1, Math.round(config.defaults.soldPrice / 100))}
+          value={config.defaults.soldPrice}
+          aria-label="Primary value slider"
+        />
+      </div>
+
+      <div class="field">
+        <label for="sc-ship-charged">{config.shippingChargedLabel ?? 'Shipping charged'}</label>
+        <div class="input-wrap">
+          <span class="input-prefix">{config.currency}</span>
+          <input
+            type="number"
+            id="sc-ship-charged"
+            class="has-prefix tabular"
+            value={config.defaults.shippingCharged}
+            min="0"
+            max="10000"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sc-tax">Sales tax</label>
+        <div class="input-wrap">
+          <input
+            type="number"
+            id="sc-tax"
+            class="has-suffix tabular"
+            value={config.defaults.salesTaxPct}
+            min="0"
+            max="30"
+            step="0.1"
+          />
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sc-item-cost">{config.itemCostLabel ?? 'Item cost'}</label>
+        <div class="input-wrap">
+          <span class="input-prefix">{config.itemCostLabel?.includes('%') ? '%' : config.currency}</span>
+          <input
+            type="number"
+            id="sc-item-cost"
+            class="has-prefix tabular"
+            value={config.defaults.itemCost}
+            min="0"
+            max="1000000"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sc-ship-cost">{config.shippingCostLabel ?? 'Shipping cost paid'}</label>
+        <div class="input-wrap">
+          <span class="input-prefix">{config.currency}</span>
+          <input
+            type="number"
+            id="sc-ship-cost"
+            class="has-prefix tabular"
+            value={config.defaults.shippingCost}
+            min="0"
+            max="100000"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="field full">
+        <div class="field-label-row">
+          <label for="sc-extra">{config.extraPctLabel ?? 'Ad / extra fee rate'}</label>
+          <span class="field-live-tag tabular" id="sc-extra-tag"></span>
+        </div>
+        <input
+          type="range"
+          id="sc-extra-range"
+          class="range-slider"
+          min="0"
+          max={config.extraPctMax ?? 20}
+          step={config.extraPctStep ?? 0.5}
+          value={config.defaults.extraPct}
+          aria-label="Extra percentage slider"
+        />
+        <div class="input-wrap" style="margin-top: 6px;">
+          <input
+            type="number"
+            id="sc-extra"
+            class="has-suffix tabular"
+            value={config.defaults.extraPct}
+            min="0"
+            max="100"
+            step={config.extraPctStep ?? 0.1}
+          />
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+    </div>
+
+    {config.defaults.toggleLabel && (
+      <div class="toggle-list">
+        <label class="toggle-item" for="sc-toggle">
+          <span class="toggle-item-text">
+            <span class="toggle-item-title">{config.defaults.toggleLabel}</span>
+            {config.defaults.toggleSub && (
+              <span class="toggle-item-sub">{config.defaults.toggleSub}</span>
+            )}
+          </span>
+          <input type="checkbox" id="sc-toggle" checked={Boolean(config.defaults.toggleDefault)} />
+        </label>
+      </div>
+    )}
+  </div>
+
+  <!-- Right: Unique Real-Time Visual Dashboard -->
+  <div class="results-stack">
+    <div class="kpi-grid" aria-live="polite">
+      <div class="kpi-card profit-positive" id="sc-kpi1-card">
+        <span class="kpi-label" id="sc-kpi1-label">Net profit</span>
+        <span class="kpi-value tabular" id="sc-kpi1-val">0</span>
+        <span class="kpi-meta tabular" id="sc-kpi1-meta"></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" id="sc-kpi2-label">Total fees</span>
+        <span class="kpi-value tabular" id="sc-kpi2-val">0</span>
+        <span class="kpi-meta tabular" id="sc-kpi2-meta"></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" id="sc-kpi3-label">Profit margin</span>
+        <span class="kpi-value tabular" id="sc-kpi3-val">0%</span>
+        <span class="kpi-meta" id="sc-kpi3-meta">Share of revenue</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" id="sc-kpi4-label">Effective fee rate</span>
+        <span class="kpi-value tabular" id="sc-kpi4-val">0%</span>
+        <span class="kpi-meta tabular" id="sc-kpi4-meta"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="calc-heading">
+        <span>{config.visualHeading}</span>
+        <span class="field-live-tag tabular" id="sc-visual-badge"></span>
+      </p>
+      <div class="sub-visual-box" id="sc-visual-container"></div>
+    </div>
+
+    <div class="card">
+      <p class="calc-heading">Live Calculation Breakdown</p>
+      <div class="breakdown-list tabular" id="sc-breakdown"></div>
+    </div>
+  </div>
+</section>
+
+{related.length > 0 && (
+  <section class="card related-links" aria-label="Related calculators">
+    <p class="calc-heading">Related Calculators</p>
+    <div class="related-grid">
+      {related.map((item) => (
+        <a href={`/${item.slug}/`} class="related-pill">
+          {item.title}
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  import type { SubCalculatorConfig } from '../data/subCalculators';
+
+  const root = document.getElementById('subcalc-root');
+  if (root) {
+    const cfg = JSON.parse(root.dataset.config || '{}') as SubCalculatorConfig;
+    const cur = cfg.currency || '$';
+
+    const money = (v: number) => {
+      const sign = v < 0 ? '-' : '';
+      const abs = Math.abs(v);
+      const formatted = abs.toLocaleString('en-US', {
+        minimumFractionDigits: cur === '₹' || cur === '₱' ? 0 : 2,
+        maximumFractionDigits: cur === '₹' || cur === '₱' ? 0 : 2,
+      });
+      return `${sign}${cur}${formatted}`;
+    };
+
+    const elSold = document.getElementById('sc-sold') as HTMLInputElement;
+    const elSoldRange = document.getElementById('sc-sold-range') as HTMLInputElement;
+    const elSoldTag = document.getElementById('sc-sold-tag')!;
+    const elShipCharged = document.getElementById('sc-ship-charged') as HTMLInputElement;
+    const elTax = document.getElementById('sc-tax') as HTMLInputElement;
+    const elItemCost = document.getElementById('sc-item-cost') as HTMLInputElement;
+    const elShipCost = document.getElementById('sc-ship-cost') as HTMLInputElement;
+    const elExtra = document.getElementById('sc-extra') as HTMLInputElement;
+    const elExtraRange = document.getElementById('sc-extra-range') as HTMLInputElement;
+    const elExtraTag = document.getElementById('sc-extra-tag')!;
+    const elToggle = document.getElementById('sc-toggle') as HTMLInputElement | null;
+    const elReset = document.getElementById('sc-reset')!;
+    const visualContainer = document.getElementById('sc-visual-container')!;
+    const breakdownEl = document.getElementById('sc-breakdown')!;
+    const visualBadge = document.getElementById('sc-visual-badge')!;
+
+    function setKPI(idx: number, label: string, val: string, meta: string) {
+      document.getElementById(`sc-kpi${idx}-label`)!.textContent = label;
+      document.getElementById(`sc-kpi${idx}-val`)!.textContent = val;
+      document.getElementById(`sc-kpi${idx}-meta`)!.textContent = meta;
+    }
+
+    function renderBreakdown(rows: { name: string; val: string; cls?: string; total?: boolean }[]) {
+      breakdownEl.innerHTML = rows
+        .map(
+          (r) => `
+          <div class="breakdown-row${r.total ? ' is-total' : ''}">
+            <span class="breakdown-name">${r.name}</span>
+            <span class="breakdown-val ${r.cls ?? ''}">${r.val}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    function render() {
+      const sold = Math.max(0, parseFloat(elSold.value) || 0);
+      const shipCharged = Math.max(0, parseFloat(elShipCharged.value) || 0);
+      const taxPct = Math.max(0, parseFloat(elTax.value) || 0);
+      const itemCost = Math.max(0, parseFloat(elItemCost.value) || 0);
+      const shipCost = Math.max(0, parseFloat(elShipCost.value) || 0);
+      const extraPct = Math.max(0, parseFloat(elExtra.value) || 0);
+      const toggleOn = Boolean(elToggle?.checked);
+
+      elSoldTag.textContent = cfg.visualType === 'quota-curve' ? `${Math.round(sold)} listings` : money(sold);
+      elExtraTag.textContent = `${extraPct.toFixed(1)}%`;
+
+      // Base rate computation
+      let activeFvfPct = cfg.defaults.fvfRatePct + (toggleOn ? (cfg.defaults.toggleDeltaPct ?? 0) : 0);
+      activeFvfPct = Math.max(0, activeFvfPct);
+
+      const isImport = cfg.slug === 'import-fees';
+      const isTaxExempt = cfg.slug === 'sales-tax' && toggleOn;
+      const effTaxPct = isTaxExempt ? 0 : taxPct;
+
+      // Special quota mode for Listing Fee Calculator
+      if (cfg.visualType === 'quota-curve') {
+        const freeQuota = toggleOn ? 1000 : (cfg.quotaFreeCount ?? 250);
+        const unitFee = cfg.defaults.fixedFee || 0.35;
+        const paidListings = Math.max(0, Math.round(sold) - freeQuota);
+        const insertionTotal = paidListings * unitFee;
+        const upgradeTotal = Math.round(sold) * shipCharged;
+        const storeFee = shipCost + (toggleOn ? 21.95 : 0);
+        const totalCost = insertionTotal + upgradeTotal + storeFee;
+        const usedPct = Math.min(100, (sold / Math.max(1, freeQuota)) * 100);
+
+        setKPI(1, 'Total listing fees', money(totalCost), `${paidListings} paid listings`);
+        setKPI(2, 'Insertion fees', money(insertionTotal), `${freeQuota} free quota`);
+        setKPI(3, 'Quota used', `${Math.round(usedPct)}%`, `${Math.round(sold)} / ${freeQuota} free`);
+        setKPI(4, 'Avg cost / listing', money(sold > 0 ? totalCost / sold : 0), `Upgrade ${money(shipCharged)}`);
+        visualBadge.textContent = `${Math.round(sold)} listings`;
+
+        // Build SVG cost curve
+        const maxX = Math.max(freeQuota * 1.6, sold * 1.35, 400);
+        const pts: { x: number; y: number }[] = [];
+        let maxY = 10;
+        for (let i = 0; i <= 24; i++) {
+          const cnt = (maxX * i) / 24;
+          const cost = Math.max(0, cnt - freeQuota) * unitFee + cnt * shipCharged + storeFee;
+          pts.push({ x: cnt, y: cost });
+          if (cost > maxY) maxY = cost;
+        }
+        const xOf = (x: number) => 56 + (x / maxX) * 510;
+        const yOf = (y: number) => 165 - (y / (maxY * 1.15)) * 135;
+        const dLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.x).toFixed(1)} ${yOf(p.y).toFixed(1)}`).join(' ');
+        const cx = xOf(Math.min(maxX, sold));
+        const cy = yOf(totalCost);
+
+        visualContainer.innerHTML = `
+          <div class="quota-meter-box">
+            <div class="bracket-top">
+              <span>Free monthly quota used</span>
+              <span class="tabular">${Math.round(Math.min(sold, freeQuota))} / ${freeQuota}</span>
+            </div>
+            <div class="quota-track">
+              <div class="quota-fill" style="width:${usedPct.toFixed(1)}%; background:${paidListings > 0 ? 'var(--color-ad)' : 'var(--color-profit)'};"></div>
+            </div>
+            <span class="field-hint">${paidListings > 0 ? `${paidListings} listings exceed your free quota.` : `${freeQuota - Math.round(sold)} free listings remaining.`}</span>
+          </div>
+          <svg class="waterfall-svg" viewBox="0 0 600 195" role="img" aria-label="Monthly listing cost curve">
+            <line class="chart-grid-line" x1="56" y1="30" x2="566" y2="30" />
+            <line class="chart-grid-line" x1="56" y1="98" x2="566" y2="98" />
+            <line class="chart-grid-line" x1="56" y1="165" x2="566" y2="165" />
+            <line class="chart-marker-line" x1="${xOf(freeQuota).toFixed(1)}" y1="25" x2="${xOf(freeQuota).toFixed(1)}" y2="165" />
+            <path class="chart-line" d="${dLine}" />
+            <circle class="chart-marker-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" />
+            <text class="chart-axis-text" x="48" y="34" text-anchor="end">${money(maxY * 1.15)}</text>
+            <text class="chart-axis-text" x="48" y="169" text-anchor="end">${money(0)}</text>
+            <text class="chart-axis-text" x="${xOf(freeQuota).toFixed(1)}" y="185" text-anchor="middle">${freeQuota} free</text>
+            <text class="chart-axis-text" x="566" y="185" text-anchor="end">${Math.round(maxX)}</text>
+          </svg>
+        `;
+
+        renderBreakdown([
+          { name: 'Total listings', val: `${Math.round(sold)}` },
+          { name: 'Free quota included', val: `${freeQuota}` },
+          { name: `Insertion fees (${paidListings} × ${money(unitFee)})`, val: `-${money(insertionTotal)}`, cls: 'is-negative' },
+          { name: 'Upgrade fees', val: `-${money(upgradeTotal)}`, cls: 'is-negative' },
+          { name: 'Monthly store fee', val: `-${money(storeFee)}`, cls: 'is-negative' },
+          { name: 'Total monthly listing cost', val: money(totalCost), cls: 'is-negative', total: true },
+        ]);
+        return;
+      }
+
+      // Import / Landed Cost special calculation
+      if (isImport) {
+        const goods = sold + shipCharged;
+        const dutyAmt = goods * (itemCost / 100);
+        const vatAmt = (goods + dutyAmt) * (extraPct / 100);
+        const clearance = toggleOn ? 15 : shipCost;
+        const totalLanded = goods + dutyAmt + vatAmt + clearance;
+        const totalImportFees = dutyAmt + vatAmt + clearance;
+        const sharePct = totalLanded > 0 ? (totalImportFees / totalLanded) * 100 : 0;
+
+        setKPI(1, 'Total landed cost', money(totalLanded), `Item + shipping: ${money(goods)}`);
+        setKPI(2, 'Total import fees', money(totalImportFees), `Duty + VAT + carrier`);
+        setKPI(3, 'Fee share', `${sharePct.toFixed(1)}%`, 'Of total landed cost');
+        setKPI(4, 'Import VAT / GST', money(vatAmt), `${extraPct.toFixed(1)}% rate`);
+        visualBadge.textContent = `${sharePct.toFixed(1)}% fees`;
+
+        const circ = 2 * Math.PI * 66;
+        const fillLen = (Math.min(100, sharePct) / 100) * circ;
+        visualContainer.innerHTML = `
+          <div class="radial-wrap">
+            <svg class="radial-svg" viewBox="0 0 180 180" role="img" aria-label="Import fee share radial meter">
+              <circle cx="90" cy="90" r="66" fill="none" stroke="var(--bg-subtle)" stroke-width="20" />
+              <circle cx="90" cy="90" r="66" fill="none" stroke="var(--color-ad)" stroke-width="20"
+                stroke-dasharray="${fillLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 90 90)" stroke-linecap="round" />
+              <text x="90" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="24" font-weight="800">${sharePct.toFixed(1)}%</text>
+              <text x="90" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">Import fee share</text>
+            </svg>
+            <div class="bar-compare-list">
+              <div class="bar-compare-row">
+                <div class="bar-compare-top"><span>Customs duty (${itemCost}%)</span><span class="tabular">${money(dutyAmt)}</span></div>
+                <div class="bar-compare-track"><div class="bar-compare-fill" style="width:${((dutyAmt / Math.max(1, totalLanded)) * 100).toFixed(1)}%;background:var(--color-fee);"></div></div>
+              </div>
+              <div class="bar-compare-row">
+                <div class="bar-compare-top"><span>Import VAT/GST (${extraPct}%)</span><span class="tabular">${money(vatAmt)}</span></div>
+                <div class="bar-compare-track"><div class="bar-compare-fill" style="width:${((vatAmt / Math.max(1, totalLanded)) * 100).toFixed(1)}%;background:var(--color-ad);"></div></div>
+              </div>
+              <div class="bar-compare-row">
+                <div class="bar-compare-top"><span>Carrier clearance</span><span class="tabular">${money(clearance)}</span></div>
+                <div class="bar-compare-track"><div class="bar-compare-fill" style="width:${((clearance / Math.max(1, totalLanded)) * 100).toFixed(1)}%;background:var(--color-item);"></div></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        renderBreakdown([
+          { name: 'Item price + shipping', val: money(goods) },
+          { name: `Customs duty (${itemCost}%)`, val: money(dutyAmt) },
+          { name: `Import VAT / GST (${extraPct}%)`, val: money(vatAmt) },
+          { name: 'Carrier clearance fee', val: money(clearance) },
+          { name: 'Total landed cost', val: money(totalLanded), cls: 'is-positive', total: true },
+        ]);
+        return;
+      }
+
+      // Standard / Reverse Calculations
+      let effectiveSold = sold;
+      if (cfg.reverseMode) {
+        // Solve listing price so netProfit = desired profit (sold)
+        let lo = 0;
+        let hi = Math.max(200, (sold + itemCost + shipCost + 50) * 5);
+        for (let i = 0; i < 40; i++) {
+          const mid = (lo + hi) / 2;
+          const rev = mid + shipCharged;
+          const base = rev * (1 + effTaxPct / 100);
+          const fees = base * ((activeFvfPct + extraPct) / 100) + cfg.defaults.fixedFee;
+          const net = rev - fees - itemCost - shipCost;
+          if (net < sold) lo = mid;
+          else hi = mid;
+        }
+        effectiveSold = hi;
+      }
+
+      // Best Offer applies extraPct as discount on sold price
+      const isBestOffer = cfg.slug === 'best-offer-fee';
+      const isCharity = cfg.slug === 'charity-fee';
+      const saleSold = isBestOffer ? effectiveSold * (1 - extraPct / 100) : effectiveSold;
+      const revenue = saleSold + shipCharged;
+      const taxAmt = revenue * (effTaxPct / 100);
+      const feeBase = revenue + taxAmt;
+
+      let fvfFee = feeBase * (activeFvfPct / 100);
+      if (cfg.slug === 'reserve-fee') {
+        fvfFee = Math.min(250, Math.max(5, effectiveSold * 0.075));
+      } else if (cfg.brackets && cfg.brackets.length > 1) {
+        fvfFee = 0;
+        let rem = feeBase;
+        let prev = 0;
+        for (const b of cfg.brackets) {
+          if (rem <= 0) break;
+          const slice = Math.min(rem, b.upTo - prev);
+          const rate = toggleOn ? Math.max(0, b.ratePct + (cfg.defaults.toggleDeltaPct ?? 0)) : b.ratePct;
+          fvfFee += slice * (rate / 100);
+          rem -= slice;
+          prev = b.upTo;
+        }
+      }
+
+      const fixedFee = cfg.slug === 'reserve-fee' ? 0 : cfg.defaults.fixedFee;
+      const extraFee = isBestOffer || isCharity ? 0 : feeBase * (extraPct / 100);
+      const charityAmt = isCharity ? saleSold * (extraPct / 100) : 0;
+      const charityCredit = isCharity ? fvfFee * (extraPct / 100) : 0;
+      const netFvf = Math.max(0, fvfFee - charityCredit);
+
+      const totalFees = netFvf + fixedFee + extraFee;
+      const payout = revenue - totalFees - charityAmt;
+      const netProfit = payout - itemCost - shipCost;
+      const marginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+      const effFeePct = revenue > 0 ? (totalFees / revenue) * 100 : 0;
+
+      // Update KPIs
+      const kpi1Card = document.getElementById('sc-kpi1-card')!;
+      kpi1Card.classList.toggle('profit-positive', netProfit >= 0);
+      kpi1Card.classList.toggle('profit-negative', netProfit < 0);
+
+      if (cfg.reverseMode) {
+        setKPI(1, 'Required list price', money(effectiveSold), `To keep ${money(sold)} profit`);
+      } else {
+        setKPI(1, netProfit >= 0 ? 'Net profit' : 'Net loss', money(netProfit), `Payout: ${money(payout)}`);
+      }
+      setKPI(2, 'Total fees', money(totalFees), `Fee base: ${money(feeBase)}`);
+      setKPI(3, 'Profit margin', `${marginPct.toFixed(1)}%`, 'Share of revenue');
+      setKPI(4, 'Effective fee rate', `${effFeePct.toFixed(1)}%`, `Fixed fee: ${money(fixedFee)}`);
+      visualBadge.textContent = `${effFeePct.toFixed(1)}% fee rate`;
+
+      // Render Unique Visualization by visualType
+      if (cfg.visualType === 'comparison-bars' || cfg.visualType === 'category-rank') {
+        const list = (cfg.platforms ?? []).map((p) => {
+          const fee = feeBase * (p.ratePct / 100) + p.fixedFee;
+          return { ...p, fee, net: revenue - fee - itemCost - shipCost };
+        });
+        const sorted = cfg.visualType === 'category-rank' ? [...list].sort((a, b) => a.fee - b.fee) : list;
+        const maxFee = Math.max(1, ...sorted.map((p) => p.fee));
+        const minFee = Math.min(...sorted.map((p) => p.fee));
+        visualContainer.innerHTML = `<div class="bar-compare-list">${sorted
+          .map(
+            (p) => `
+            <div class="bar-compare-row">
+              <div class="bar-compare-top">
+                <span class="bar-compare-name">${p.label}${p.fee === minFee ? '<span class="winner-badge">Lowest fee</span>' : ''}</span>
+                <span class="bar-compare-val tabular">${money(p.fee)} <span class="field-hint">(${money(p.net)} net)</span></span>
+              </div>
+              <div class="bar-compare-track">
+                <div class="bar-compare-fill" style="width:${((p.fee / maxFee) * 100).toFixed(1)}%;background:${p.color};"></div>
+              </div>
+            </div>`
+          )
+          .join('')}</div>`;
+      } else if (cfg.visualType === 'bracket-bar') {
+        const brackets = cfg.brackets ?? [];
+        let rem = cfg.slug === 'reserve-fee' ? effectiveSold : feeBase;
+        let prev = 0;
+        visualContainer.innerHTML = `<div class="bracket-list">${brackets
+          .map((b) => {
+            const cap = b.upTo - prev;
+            const slice = Math.max(0, Math.min(rem, cap));
+            const fee = slice * (b.ratePct / 100);
+            const pct = feeBase > 0 ? Math.min(100, (slice / Math.max(1, feeBase)) * 100) : 0;
+            rem -= slice;
+            prev = b.upTo;
+            return `
+              <div class="bracket-row">
+                <div class="bracket-top">
+                  <span>${b.label}</span>
+                  <span class="tabular">${money(slice)} → <strong>${money(fee)} fee</strong></span>
+                </div>
+                <div class="bracket-track">
+                  <div class="bracket-fill" style="width:${pct.toFixed(1)}%;background:${b.color};"></div>
+                </div>
+              </div>`;
+          })
+          .join('')}</div>`;
+      } else if (cfg.visualType === 'waterfall') {
+        const items = [
+          { label: 'Revenue', val: revenue, color: 'var(--color-item)' },
+          { label: 'eBay Fees', val: -totalFees, color: 'var(--color-loss)' },
+          { label: isCharity ? 'Charity' : 'Ship Paid', val: -(isCharity ? charityAmt : shipCost), color: 'var(--color-ad)' },
+          { label: 'Item Cost', val: -itemCost, color: 'var(--color-tax)' },
+          { label: 'Net', val: netProfit, color: netProfit >= 0 ? 'var(--color-profit)' : 'var(--color-loss)' },
+        ];
+        const maxAbs = Math.max(1, revenue, Math.abs(netProfit));
+        const colW = 86;
+        const gap = 22;
+        const startX = 40;
+        const baseY = 165;
+        visualContainer.innerHTML = `
+          <svg class="waterfall-svg" viewBox="0 0 600 205" role="img" aria-label="Payout waterfall chart">
+            <line class="chart-grid-line" x1="25" y1="${baseY}" x2="575" y2="${baseY}" />
+            ${items
+              .map((it, idx) => {
+                const h = Math.max(6, (Math.abs(it.val) / maxAbs) * 125);
+                const x = startX + idx * (colW + gap);
+                const y = baseY - h;
+                return `
+                  <rect x="${x}" y="${y.toFixed(1)}" width="${colW}" height="${h.toFixed(1)}" rx="6" fill="${it.color}" opacity="0.92" />
+                  <text x="${x + colW / 2}" y="${(y - 7).toFixed(1)}" text-anchor="middle" fill="var(--text-primary)" font-size="11.5" font-weight="700">${money(it.val)}</text>
+                  <text x="${x + colW / 2}" y="${baseY + 20}" text-anchor="middle" fill="var(--text-secondary)" font-size="11.5" font-weight="600">${it.label}</text>
+                `;
+              })
+              .join('')}
+          </svg>`;
+      } else if (cfg.visualType === 'roas-curve') {
+        const isAdMode = cfg.slug === 'promoted-listings-fee' || cfg.slug === 'best-offer-fee';
+        const maxX = isAdMode ? (cfg.extraPctMax ?? 25) : Math.max(50, effectiveSold * 1.8);
+        const pts: { x: number; y: number }[] = [];
+        let minY = 0;
+        let maxY = 10;
+        for (let i = 0; i <= 20; i++) {
+          const xv = (maxX * i) / 20;
+          let p = 0;
+          if (cfg.slug === 'promoted-listings-fee') {
+            p = revenue - (feeBase * ((activeFvfPct + xv) / 100) + fixedFee) - itemCost - shipCost;
+          } else if (cfg.slug === 'best-offer-fee') {
+            const s = effectiveSold * (1 - xv / 100);
+            const r = s + shipCharged;
+            const fb = r * (1 + effTaxPct / 100);
+            p = r - (fb * (activeFvfPct / 100) + fixedFee) - itemCost - shipCost;
+          } else {
+            const r = xv + shipCharged;
+            const fb = r * (1 + effTaxPct / 100);
+            p = r - (fb * ((activeFvfPct + extraPct) / 100) + fixedFee) - itemCost - shipCost;
+          }
+          pts.push({ x: xv, y: p });
+          if (p < minY) minY = p;
+          if (p > maxY) maxY = p;
+        }
+        const yPad = (maxY - minY) * 0.14 || 10;
+        minY -= yPad;
+        maxY += yPad;
+        const xOf = (x: number) => 56 + (x / maxX) * 510;
+        const yOf = (y: number) => 165 - ((y - minY) / (maxY - minY || 1)) * 135;
+        const dLine = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xOf(pt.x).toFixed(1)} ${yOf(pt.y).toFixed(1)}`).join(' ');
+        const curX = isAdMode ? Math.min(maxX, extraPct) : Math.min(maxX, effectiveSold);
+        const zeroY = Math.min(165, Math.max(30, yOf(0)));
+        visualContainer.innerHTML = `
+          <svg class="waterfall-svg" viewBox="0 0 600 195" role="img" aria-label="Profit sensitivity curve">
+            <line class="chart-grid-line" x1="56" y1="30" x2="566" y2="30" />
+            <line class="chart-zero-line" x1="56" y1="${zeroY.toFixed(1)}" x2="566" y2="${zeroY.toFixed(1)}" />
+            <line class="chart-grid-line" x1="56" y1="165" x2="566" y2="165" />
+            <path class="chart-line" d="${dLine}" />
+            <line class="chart-marker-line" x1="${xOf(curX).toFixed(1)}" y1="25" x2="${xOf(curX).toFixed(1)}" y2="165" />
+            <circle class="chart-marker-dot" cx="${xOf(curX).toFixed(1)}" cy="${yOf(netProfit).toFixed(1)}" r="6" />
+            <text class="chart-axis-text" x="48" y="34" text-anchor="end">${money(maxY)}</text>
+            <text class="chart-axis-text" x="48" y="169" text-anchor="end">${money(minY)}</text>
+            <text class="chart-axis-text" x="56" y="185" text-anchor="start">${isAdMode ? '0%' : money(0)}</text>
+            <text class="chart-axis-text" x="566" y="185" text-anchor="end">${isAdMode ? `${maxX}%` : money(maxX)}</text>
+          </svg>`;
+      } else if (cfg.visualType === 'radial-meter') {
+        const circ = 2 * Math.PI * 66;
+        const clamped = Math.max(0, Math.min(100, effFeePct));
+        const fillLen = (clamped / 100) * circ;
+        visualContainer.innerHTML = `
+          <div class="radial-wrap">
+            <svg class="radial-svg" viewBox="0 0 180 180" role="img" aria-label="Effective fee percentage meter">
+              <circle cx="90" cy="90" r="66" fill="none" stroke="var(--bg-subtle)" stroke-width="20" />
+              <circle cx="90" cy="90" r="66" fill="none" stroke="var(--accent)" stroke-width="20"
+                stroke-dasharray="${fillLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 90 90)" stroke-linecap="round" />
+              <text x="90" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="24" font-weight="800">${effFeePct.toFixed(1)}%</text>
+              <text x="90" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">Effective fee</text>
+            </svg>
+            <div class="bar-compare-list">
+              <div class="bar-compare-row">
+                <div class="bar-compare-top"><span>Net profit</span><span class="tabular">${money(netProfit)}</span></div>
+                <div class="bar-compare-track"><div class="bar-compare-fill" style="width:${Math.max(0, Math.min(100, marginPct)).toFixed(1)}%;background:var(--color-profit);"></div></div>
+              </div>
+              <div class="bar-compare-row">
+                <div class="bar-compare-top"><span>Total fees</span><span class="tabular">${money(totalFees)}</span></div>
+                <div class="bar-compare-track"><div class="bar-compare-fill" style="width:${Math.max(0, Math.min(100, effFeePct)).toFixed(1)}%;background:var(--color-fee);"></div></div>
+              </div>
+              <div class="bar-compare-row">
+                <div class="bar-compare-top"><span>Item + shipping cost</span><span class="tabular">${money(itemCost + shipCost)}</span></div>
+                <div class="bar-compare-track"><div class="bar-compare-fill" style="width:${Math.max(0, Math.min(100, ((itemCost + shipCost) / Math.max(1, revenue)) * 100)).toFixed(1)}%;background:var(--color-item);"></div></div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        // reverse-gauge
+        const arcLen = Math.PI * 65;
+        const pctForGauge = Math.max(0, Math.min(60, marginPct));
+        const offset = arcLen * (1 - pctForGauge / 60);
+        const gaugeColor = netProfit < 0 ? 'var(--color-loss)' : marginPct < 15 ? 'var(--color-ad)' : 'var(--color-profit)';
+        visualContainer.innerHTML = `
+          <div class="gauge-row" style="border-top:none;margin-top:0;padding-top:0;">
+            <svg class="gauge-svg" viewBox="0 0 170 100" role="img" aria-label="Profit margin gauge">
+              <path class="gauge-track" d="M 20 85 A 65 65 0 0 1 150 85"></path>
+              <path class="gauge-fill" d="M 20 85 A 65 65 0 0 1 150 85" stroke="${gaugeColor}"
+                stroke-dasharray="${arcLen.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></path>
+              <text x="85" y="74" text-anchor="middle" fill="var(--text-primary)" font-size="22" font-weight="800">${Math.round(marginPct)}%</text>
+              <text x="85" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">Margin</text>
+            </svg>
+            <div>
+              <p class="gauge-info-title">${cfg.reverseMode ? `List at ${money(effectiveSold)}` : netProfit >= 0 ? 'Profitable unit economics' : 'Operating at a loss'}</p>
+              <p class="gauge-info-desc">${cfg.reverseMode ? `Covers ${money(totalFees)} fees and ${money(itemCost + shipCost)} costs to leave exactly ${money(sold)}.` : `Total payout before costs is ${money(payout)} (${marginPct.toFixed(1)}% margin).`}</p>
+            </div>
+          </div>`;
+      }
+
+      // Breakdown Table
+      const rows: { name: string; val: string; cls?: string; total?: boolean }[] = [
+        { name: cfg.reverseMode ? 'Solved listing price' : 'Sold price', val: money(saleSold) },
+        { name: 'Shipping charged', val: money(shipCharged) },
+        { name: `Sales tax (${effTaxPct.toFixed(1)}%)`, val: money(taxAmt) },
+        { name: `Fee (${activeFvfPct.toFixed(2)}%${cfg.slug === 'reserve-fee' ? ' capped $250' : ''})`, val: `-${money(netFvf)}`, cls: 'is-negative' },
+      ];
+      if (fixedFee > 0) rows.push({ name: 'Fixed per-order fee', val: `-${money(fixedFee)}`, cls: 'is-negative' });
+      if (extraFee > 0) rows.push({ name: `${cfg.extraPctLabel ?? 'Extra fee'} (${extraPct.toFixed(1)}%)`, val: `-${money(extraFee)}`, cls: 'is-negative' });
+      if (isCharity) rows.push({ name: `Charity donation (${extraPct}%)`, val: `-${money(charityAmt)}`, cls: 'is-negative' });
+      rows.push({ name: 'eBay payout', val: money(payout) });
+      rows.push({ name: 'Item cost + shipping paid', val: `-${money(itemCost + shipCost)}`, cls: 'is-negative' });
+      rows.push({ name: 'Net profit', val: money(netProfit), cls: netProfit >= 0 ? 'is-positive' : 'is-negative', total: true });
+      renderBreakdown(rows);
+    }
+
+    elSold.addEventListener('input', () => {
+      elSoldRange.value = String(Math.min(Number(elSoldRange.max), Math.max(0, parseFloat(elSold.value) || 0)));
+      render();
+    });
+    elSoldRange.addEventListener('input', () => {
+      elSold.value = elSoldRange.value;
+      render();
+    });
+    elExtra.addEventListener('input', () => {
+      elExtraRange.value = String(Math.min(Number(elExtraRange.max), Math.max(0, parseFloat(elExtra.value) || 0)));
+      render();
+    });
+    elExtraRange.addEventListener('input', () => {
+      elExtra.value = elExtraRange.value;
+      render();
+    });
+    [elShipCharged, elTax, elItemCost, elShipCost].forEach((el) => el.addEventListener('input', render));
+    elToggle?.addEventListener('input', render);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-sc-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = cfg.presets[Number(btn.dataset.scPreset)];
+        if (!p) return;
+        elSold.value = String(p.soldPrice);
+        elSoldRange.value = String(Math.min(Number(elSoldRange.max), p.soldPrice));
+        elShipCharged.value = String(p.shippingCharged);
+        elItemCost.value = String(p.itemCost);
+        elShipCost.value = String(p.shippingCost);
+        if (p.extraPct !== undefined) {
+          elExtra.value = String(p.extraPct);
+          elExtraRange.value = String(Math.min(Number(elExtraRange.max), p.extraPct));
+        }
+        render();
+      });
+    });
+
+    elReset.addEventListener('click', () => {
+      elSold.value = String(cfg.defaults.soldPrice);
+      elSoldRange.value = String(cfg.defaults.soldPrice);
+      elShipCharged.value = String(cfg.defaults.shippingCharged);
+      elTax.value = String(cfg.defaults.salesTaxPct);
+      elItemCost.value = String(cfg.defaults.itemCost);
+      elShipCost.value = String(cfg.defaults.shippingCost);
+      elExtra.value = String(cfg.defaults.extraPct);
+      elExtraRange.value = String(cfg.defaults.extraPct);
+      if (elToggle) elToggle.checked = Boolean(cfg.defaults.toggleDefault);
+      render();
+    });
+
+    render();
+  }
+</script>

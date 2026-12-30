@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  SUB_CALCULATORS,
+  GROUP_LABELS,
+  type CalcGroup,
+} from '../../data/subCalculators';
+import '../../styles/calculator.css';
+import '../../styles/subcalc.css';
+
+const groups: CalcGroup[] = ['featured', 'core', 'format', 'category', 'regional', 'compare'];
+const visualLabels: Record<string, string> = {
+  'bracket-bar': 'Bracket Slice Visual',
+  waterfall: 'Payout Waterfall',
+  'quota-curve': 'Quota & Cost Curve',
+  'roas-curve': 'Profit Curve',
+  'comparison-bars': 'Comparison Bars',
+  'reverse-gauge': 'Margin / Solver Gauge',
+  'radial-meter': 'Radial % Meter',
+  'category-rank': 'Ranked Bar Chart',
+};
+---
+
+<BaseLayout title="Ebay Fees Calculator" activeNav="calculators">
+  <h1 class="page-title">Ebay Fees Calculator</h1>
+
+  {groups.map((group) => {
+    const items = SUB_CALCULATORS.filter((c) => c.group === group);
+    return (
+      <section class="dir-group" aria-label={GROUP_LABELS[group]}>
+        <p class="dir-group-title">{GROUP_LABELS[group]} ({items.length})</p>
+        <div class="dir-grid">
+          {items.map((item) => (
+            <a href={`/${item.slug}/`} class="dir-card">
+              <span class="dir-card-title">{item.title}</span>
+              <span class="dir-card-meta">/{item.slug}/ • {visualLabels[item.visualType] ?? 'Live Visual'}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</BaseLayout>
