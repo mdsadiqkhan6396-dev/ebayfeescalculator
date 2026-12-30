@@ -3,10 +3,17 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  description?: string;
   activeNav?: 'calculator' | 'calculators' | 'fee-rates' | 'about';
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props;
+const {
+  title = 'Ebay Fees Calculator',
+  description = 'Calculate eBay seller fees, payout, net profit, ROI, and break-even price in real time for 2027 with interactive visual charts.',
+  activeNav = 'calculator',
+  jsonLd,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -17,8 +24,11 @@ const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props
     <title>{title}</title>
     <meta
       name="description"
-      content="Calculate eBay seller fees, payout, net profit, ROI, and break-even price in real time with interactive visual charts."
+      content={description}
     />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -212,6 +222,8 @@ const { title = 'Ebay Fees Calculator', activeNav = 'calculator' } = Astro.props
           <a href="/calculators/">All Calculators</a>
           <a href="/fee-rates/">Fee Rates</a>
           <a href="/about/">About</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Use</a>
         </div>
       </div>
     </footer>

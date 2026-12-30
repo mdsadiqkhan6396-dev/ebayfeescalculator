@@ -2,9 +2,197 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Calculator from '../components/Calculator.astro';
 import '../styles/calculator.css';
+import '../styles/content.css';
+
+const chartPrices = [25, 50, 100, 250, 400, 500, 1000, 2500, 7500];
+const chartRows = chartPrices.map((price) => {
+  const fixed = price <= 10 ? 0.3 : 0.4;
+  const fvf = price * 0.136;
+  const totalFee = fvf + fixed;
+  const payout = price - totalFee;
+  const feePct = (totalFee / price) * 100;
+  return { price, fixed, fvf, totalFee, payout, feePct };
+});
+
+const faqs = [
+  {
+    q: 'How much does eBay take from a $100 sale in 2027?',
+    a: 'eBay takes <strong>$14.00 in standard fees from a $100.00 sale</strong> in most categories with zero sales tax and zero ad spend. That total includes a $13.60 Final Value Fee (FVF) at 13.6% plus a $0.40 fixed per-order fee, leaving an $86.00 seller payout.',
+    plain: 'eBay takes $14.00 in standard fees from a $100.00 sale in most categories with zero sales tax and zero ad spend. That total includes a $13.60 Final Value Fee (FVF) at 13.6% plus a $0.40 fixed per-order fee, leaving an $86.00 seller payout.',
+  },
+  {
+    q: 'How much does eBay take from a $50 sale in 2027?',
+    a: 'eBay takes <strong>$7.20 in standard fees from a $50.00 sale</strong> in most categories before sales tax and promoted ad charges. The charge combines $6.80 at 13.6% with a $0.40 fixed order fee, leaving a $42.80 payout.',
+    plain: 'eBay takes $7.20 in standard fees from a $50.00 sale in most categories before sales tax and promoted ad charges. The charge combines $6.80 at 13.6% with a $0.40 fixed order fee, leaving a $42.80 payout.',
+  },
+  {
+    q: 'How much does eBay take from a $400 sale in 2027?',
+    a: 'eBay takes <strong>$54.80 in standard fees from a $400.00 sale</strong> in most categories before sales tax and ad fees. The calculation adds $54.40 at 13.6% to the $0.40 per-order fee, leaving a $345.20 payout.',
+    plain: 'eBay takes $54.80 in standard fees from a $400.00 sale in most categories before sales tax and ad fees. The calculation adds $54.40 at 13.6% to the $0.40 per-order fee, leaving a $345.20 payout.',
+  },
+  {
+    q: 'Does eBay charge Final Value Fees on shipping and sales tax?',
+    a: '<strong>Yes, eBay charges the Final Value Fee (FVF) on the total sale amount</strong>, including item price, buyer-paid shipping, and collected sales tax. Use actual shipping and estimated tax percentages in the calculator, if you want an exact payout figure.',
+    plain: 'Yes, eBay charges the Final Value Fee (FVF) on the total sale amount, including item price, buyer-paid shipping, and collected sales tax. Use actual shipping and estimated tax percentages in the calculator, if you want an exact payout figure.',
+  },
+  {
+    q: 'Does the eBay fee calculator include PayPal fees?',
+    a: '<strong>No, standard US eBay sales use Managed Payments</strong> instead of separate PayPal processing fees. Open the dedicated <a href="/paypal-fee/">Ebay Paypal Fee Calculator</a>, if you want to compare legacy PayPal processing rates against Managed Payments.',
+    plain: 'No, standard US eBay sales use Managed Payments instead of separate PayPal processing fees. Open the dedicated Ebay Paypal Fee Calculator, if you want to compare legacy PayPal processing rates against Managed Payments.',
+  },
+  {
+    q: 'What is the fixed per-order fee on eBay in 2027?',
+    a: 'eBay charges a fixed per-order fee of <strong>$0.30 on orders of $10.00 or less and $0.40 on orders above $10.00</strong>. The fee applies once per order, even if the buyer purchases multiple units.',
+    plain: 'eBay charges a fixed per-order fee of $0.30 on orders of $10.00 or less and $0.40 on orders above $10.00. The fee applies once per order, even if the buyer purchases multiple units.',
+  },
+  {
+    q: 'How does Top Rated Plus change eBay selling fees?',
+    a: 'Top Rated Plus reduces the percentage portion of the Final Value Fee (FVF) by <strong>10%</strong>. For example, a 13.6% standard rate drops by 1.36 percentage points to 12.24%, while the $0.30 or $0.40 fixed fee stays unchanged.',
+    plain: 'Top Rated Plus reduces the percentage portion of the Final Value Fee (FVF) by 10%. For example, a 13.6% standard rate drops by 1.36 percentage points to 12.24%, while the $0.30 or $0.40 fixed fee stays unchanged.',
+  },
+  {
+    q: 'How many main factors determine eBay net profit?',
+    a: 'There are <strong>6 main factors</strong> that determine eBay net profit: sold price, shipping charged, sales tax base, category Final Value Fee (FVF) rate, Cost of Goods Sold (COGS) plus shipping paid, and promoted listing or international fees.',
+    plain: 'There are 6 main factors that determine eBay net profit: sold price, shipping charged, sales tax base, category Final Value Fee (FVF) rate, Cost of Goods Sold (COGS) plus shipping paid, and promoted listing or international fees.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.plain,
+    },
+  })),
+};
 ---
 
-<BaseLayout title="Ebay Fees Calculator" activeNav="calculator">
+<BaseLayout
+  title="Ebay Fees Calculator"
+  description="Use the 2027 Ebay Fees Calculator to compute Final Value Fees (FVF), payout, net profit, profit margin, ROI, and break-even price with live visual charts."
+  activeNav="calculator"
+  jsonLd={jsonLd}
+>
   <h1 class="page-title">Ebay Fees Calculator</h1>
   <Calculator />
+
+  <div class="guide-stack">
+    <section class="guide-card" aria-label="How Ebay Fees Calculator works">
+      <p class="guide-title">How Ebay Fees Calculator works?</p>
+      <p class="guide-lead">
+        The 2027 Ebay Fees Calculator computes <strong>exact seller fees, bank payout, net profit, profit margin, and Return on Investment (ROI)</strong> inside your browser as you type. Every chart updates in real time using the 4 steps listed below.
+      </p>
+      <div class="step-flow">
+        <div class="step-box">
+          <span class="step-num">1</span>
+          <p class="step-label">Build fee base</p>
+          <p class="step-text">Add sold price, shipping charged, and estimated buyer sales tax to match the transaction base eBay charges fees on.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">2</span>
+          <p class="step-label">Apply category tiers</p>
+          <p class="step-text">Select one of 10 categories to apply tiered Final Value Fee (FVF) percentages and the $0.30 or $0.40 per-order fee.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">3</span>
+          <p class="step-label">Include adjustments</p>
+          <p class="step-text">Toggle store rates, Top Rated Plus (-10% FVF), Below Standard (+6%), international sales (+1.65%), and promoted ad rates.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">4</span>
+          <p class="step-label">Read visual profit</p>
+          <p class="step-text">Check the donut chart, revenue bar, margin gauge, break-even price, and price sensitivity curve to price items profitably.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-card" aria-label="Ebay Fees Calculator formula">
+      <p class="guide-title">Ebay Fees Calculator formula</p>
+      <p class="guide-lead">
+        eBay fee calculation uses <strong>4 core equations</strong> covering the fee base, total seller fees, bank payout, and net profit after Cost of Goods Sold (COGS).
+      </p>
+      <div class="formula-grid">
+        <div class="formula-box">
+          <p class="formula-name">Fee Calculation Base</p>
+          <p class="formula-eq tabular">Fee Base = Sold Price + Shipping Charged + Sales Tax</p>
+          <p class="formula-note">Sales tax is included in the fee calculation base, even though eBay remits sales tax directly to tax authorities.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Total eBay Selling Fees</p>
+          <p class="formula-eq tabular">Total Fees = FVF + Order Fee ($0.30 or $0.40) + Ad Fee + Intl Fee</p>
+          <p class="formula-note">International sales add 1.65% of the fee base, and promoted listings add your chosen ad rate percentage.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Seller Payout</p>
+          <p class="formula-eq tabular">Payout = (Sold Price + Shipping Charged) − Total Fees</p>
+          <p class="formula-note">Payout shows the net amount sent to your bank account before you subtract item cost and shipping labels.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Net Profit & Margin</p>
+          <p class="formula-eq tabular">Net Profit = Payout − (Item Cost + Shipping Paid)</p>
+          <p class="formula-note">Profit margin divides Net Profit by total revenue, and ROI divides Net Profit by total cost.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-card" aria-label="Ebay Fees Calculator fee and payout chart">
+      <p class="guide-title">Ebay Fees Calculator 2027 fee and payout chart</p>
+      <p class="guide-lead">
+        The table lists <strong>9 standard sale amounts</strong> using the 2027 Most Categories rate of 13.6% plus the $0.30 or $0.40 per-order fee with $0.00 sales tax and 0% promoted listing ads.
+      </p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Sale Price</th>
+              <th>FVF (13.6%)</th>
+              <th>Order Fee</th>
+              <th>Total eBay Fee</th>
+              <th>Seller Payout</th>
+              <th>Effective %</th>
+              <th>Payout vs. Fee Share</th>
+            </tr>
+          </thead>
+          <tbody class="tabular">
+            {chartRows.map((row) => {
+              const payoutW = (row.payout / row.price) * 100;
+              const feeW = 100 - payoutW;
+              return (
+                <tr>
+                  <td><strong>${row.price.toLocaleString('en-US')}</strong></td>
+                  <td>${row.fvf.toFixed(2)}</td>
+                  <td>${row.fixed.toFixed(2)}</td>
+                  <td><strong>${row.totalFee.toFixed(2)}</strong></td>
+                  <td style="color: var(--color-profit); font-weight: 700;">${row.payout.toFixed(2)}</td>
+                  <td>{row.feePct.toFixed(2)}%</td>
+                  <td>
+                    <div class="mini-bar-track" aria-hidden="true">
+                      <div class="mini-bar-payout" style={`width:${payoutW.toFixed(1)}%`}></div>
+                      <div class="mini-bar-fee" style={`width:${feeW.toFixed(1)}%`}></div>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-card" aria-label="Frequently asked questions">
+      <p class="guide-title">Ebay Fees Calculator FAQ (2027)</p>
+      <div class="faq-list">
+        {faqs.map((faq, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary class="faq-q">{faq.q}</summary>
+            <p class="faq-a" set:html={faq.a} />
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
 </BaseLayout>

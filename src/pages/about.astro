@@ -1,47 +1,68 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SUB_CALCULATORS } from '../data/subCalculators';
 import '../styles/calculator.css';
+import '../styles/content.css';
+
+const totalTools = SUB_CALCULATORS.length + 1;
 ---
 
-<BaseLayout title="Ebay Fees Calculator" activeNav="about">
+<BaseLayout
+  title="Ebay Fees Calculator"
+  description="Learn how Ebay Fees Calculator helps sellers estimate 2027 fees, payouts, profit margins, and marketplace comparisons across 51 tools."
+  activeNav="about"
+>
   <h1 class="page-title">Ebay Fees Calculator</h1>
 
-  <div class="info-grid">
-    <div class="content-card">
-      <p class="calc-heading">How Final Value Fees Work</p>
-      <p>
-        eBay calculates Final Value Fees as a percentage of the total amount of the sale:
-        item price, shipping charged to the buyer, and applicable sales tax. Orders up to
-        $10.00 include a $0.30 fixed per-order fee, and orders above $10.00 include a $0.40
-        fixed per-order fee.
+  <div class="guide-stack" style="margin-top: 0;">
+    <section class="guide-card">
+      <p class="guide-title">Why Ebay Fees Calculator exists</p>
+      <p class="guide-lead">
+        Ebay Fees Calculator gives online sellers <strong>{totalTools} focused calculators in one fast website</strong> so sellers stop guessing margins before listing items in 2027. Every tool turns raw fee formulas into live charts that show where each dollar goes.
       </p>
+      <p class="guide-lead" style="margin-bottom: 0;">
+        Most fee calculators return a single text number without context. Sellers need instant answers across listing formats, category brackets, international currencies, store subscriptions, and competing marketplaces before setting prices.
+      </p>
+    </section>
+
+    <div class="info-grid">
+      <section class="guide-card">
+        <p class="guide-title">Core Seller & Fee Tools</p>
+        <p class="guide-lead" style="margin-bottom: 0;">
+          Resellers use the main calculator alongside dedicated pages for Final Value Fee (FVF), shipping fees, insertion quotas, promoted listing ads, reverse target payout solving, PayPal comparisons, store vs. no-store break-even volume, and sales tax impact.
+        </p>
+      </section>
+
+      <section class="guide-card">
+        <p class="guide-title">Category-Specific Brackets</p>
+        <p class="guide-lead" style="margin-bottom: 0;">
+          Specialty sellers get exact bracket calculators for sneakers over $150 (8%), watches with 3-tier pricing, trading cards (13.25%), guitars and basses (6.7%), electronics (9% store rate), books (15.3%), coins, cars, and eBay Motors packages.
+        </p>
+      </section>
+
+      <section class="guide-card">
+        <p class="guide-title">Global & Regional Sellers</p>
+        <p class="guide-lead" style="margin-bottom: 0;">
+          International sellers calculate fees in local currency using tools for the United Kingdom (£), Australia (A$), Canada (C$), Germany (€), Ireland (€), Italy (€), Europe (€), India (₹), and the Philippines (₱), including import duty and Value-Added Tax (VAT) landed cost estimates.
+        </p>
+      </section>
+
+      <section class="guide-card">
+        <p class="guide-title">Marketplace Comparisons</p>
+        <p class="guide-lead" style="margin-bottom: 0;">
+          Cross-listers compare payouts side by side across eBay, Amazon, Etsy, Poshmark, Mercari, Whatnot, StockX, and GOAT to pick the highest-profit platform for every item before creating listings.
+        </p>
+      </section>
     </div>
 
-    <div class="content-card">
-      <p class="calc-heading">Seller Level Adjustments</p>
-      <p>
-        Top Rated Plus sellers receive a 10% discount on the Final Value Fee percentage
-        portion when meeting handling and return requirements. Below Standard accounts
-        incur an additional 6% surcharge on the total transaction amount.
-      </p>
-    </div>
-
-    <div class="content-card">
-      <p class="calc-heading">Promoted Listings & International Sales</p>
-      <p>
-        Promoted Listing Standard fees apply only when an item sells via an ad click and
-        are charged on the total amount of the sale. International sales typically add a
-        1.65% cross-border fee depending on buyer and seller registration countries.
-      </p>
-    </div>
-
-    <div class="content-card">
-      <p class="calc-heading">Clean URLs & Privacy</p>
-      <p>
-        All calculations run locally in your browser with no query parameters added to
-        the URL. Only your selected light or dark theme preference is saved in your
-        browser storage so it persists across pages and visits.
-      </p>
-    </div>
+    <section class="guide-card">
+      <p class="guide-title">Fast, private, and clean by design</p>
+      <ul class="guide-list">
+        <li><strong>Run every calculation locally</strong> in your browser with zero server uploads.</li>
+        <li><strong>Keep clean URLs</strong> with zero query parameters when you test numbers.</li>
+        <li><strong>Save only your theme choice</strong> (light or dark mode) in browser local storage.</li>
+        <li><strong>Browse all {totalTools} tools</strong> directly on the <a href="/calculators/">All Calculators</a> directory page.</li>
+      </ul>
+    </section>
   </div>
 </BaseLayout>

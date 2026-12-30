@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/calculator.css';
+import '../styles/content.css';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="Read the Privacy Policy for Ebay Fees Calculator and all 50+ sub-calculator tools. All calculations run locally with zero URL parameters."
+>
+  <h1 class="page-title">Privacy Policy</h1>
+
+  <section class="guide-card">
+    <div class="legal-section">
+      <p class="guide-title">Zero account and zero calculation storage</p>
+      <p class="guide-lead" style="margin-bottom: 0;">
+        Ebay Fees Calculator processes <strong>100% of your inputs inside your browser</strong> across the main calculator and all 50 sub-calculators. Sold prices, shipping costs, item costs, tax rates, and profit figures never leave your device and never get stored on a server.
+      </p>
+    </div>
+
+    <div class="legal-section">
+      <p class="guide-title">Clean URLs with no parameters</p>
+      <p class="guide-lead" style="margin-bottom: 0;">
+        None of the calculators append query strings or personal data to page URLs. You can share any calculator URL safely without exposing numbers you typed into the tool.
+      </p>
+    </div>
+
+    <div class="legal-section">
+      <p class="guide-title">Local browser storage</p>
+      <p class="guide-lead" style="margin-bottom: 0;">
+        The website stores <strong>1 preference value</strong> in local storage (`ebay-fees-theme`) to remember your selected light or dark mode across pages and visits. You can clear local storage anytime inside your browser settings.
+      </p>
+    </div>
+
+    <div class="legal-section">
+      <p class="guide-title">Third-party resources and updates</p>
+      <p class="guide-lead" style="margin-bottom: 0;">
+        Pages load the Inter web font from Google Fonts for readability. No personal information is collected or sold, and policy updates are posted directly on this page for 2027 and future releases.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

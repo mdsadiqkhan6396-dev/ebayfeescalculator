@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SubCalculator from '../components/SubCalculator.astro';
+import SubCalculatorGuide from '../components/SubCalculatorGuide.astro';
 import { SUB_CALCULATORS, type SubCalculatorConfig } from '../data/subCalculators';
+import { buildSubFaqs } from '../data/subFaq';
 import '../styles/calculator.css';
 import '../styles/subcalc.css';
+import '../styles/content.css';
 
 export function getStaticPaths() {
   return SUB_CALCULATORS.map((calc) => ({
@@ -17,9 +20,28 @@ interface Props {
 }
 
 const { calc } = Astro.props;
+const faqs = buildSubFaqs(calc);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.plain,
+    },
+  })),
+};
 ---
 
-<BaseLayout title={calc.title} activeNav="calculators">
+<BaseLayout
+  title={calc.title}
+  description={`Use the 2027 ${calc.title} with real-time visuals, exact formulas, conversion chart, and FAQs. Clean URLs with no parameters.`}
+  activeNav="calculators"
+  jsonLd={jsonLd}
+>
   <h1 class="page-title">{calc.title}</h1>
   <SubCalculator config={calc} />
+  <SubCalculatorGuide config={calc} />
 </BaseLayout>

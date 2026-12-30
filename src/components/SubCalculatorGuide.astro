@@ -1,0 +1,195 @@
+---
+import type { SubCalculatorConfig } from '../data/subCalculators';
+import { buildSubFaqs } from '../data/subFaq';
+
+interface Props {
+  config: SubCalculatorConfig;
+}
+
+const { config } = Astro.props;
+const cur = config.currency || '$';
+const isQuota = config.visualType === 'quota-curve';
+const isImport = config.slug === 'import-fees';
+
+const fmt = (v: number) => {
+  const abs = Math.abs(v);
+  const str = abs.toLocaleString('en-US', {
+    minimumFractionDigits: cur === '₹' || cur === '₱' ? 0 : 2,
+    maximumFractionDigits: cur === '₹' || cur === '₱' ? 0 : 2,
+  });
+  return `${v < 0 ? '-' : ''}${cur}${str}`;
+};
+
+const ratePct = config.defaults.fvfRatePct;
+const fixedFee = config.defaults.fixedFee;
+const extraPct = config.defaults.extraPct;
+
+const base = Math.max(20, config.defaults.soldPrice);
+const multipliers = isQuota ? [0.25, 0.5, 0.78, 1, 1.5, 2.5] : [0.25, 0.5, 1, 1.5, 2.5, 5];
+const chartRows = multipliers.map((m) => {
+  if (isQuota) {
+    const qty = Math.max(50, Math.round((config.quotaFreeCount ?? 250) * m * 1.3));
+    const free = config.quotaFreeCount ?? 250;
+    const paid = Math.max(0, qty - free);
+    const fee = paid * (fixedFee || 0.35);
+    const pct = Math.min(100, (qty / Math.max(1, qty + free)) * 100);
+    return {
+      col1: `${qty.toLocaleString('en-US')} listings`,
+      col2: `${Math.min(qty, free).toLocaleString('en-US')} free`,
+      col3: fmt(fee),
+      col4: `${paid.toLocaleString('en-US')} paid`,
+      feeShare: Math.min(100, (paid / Math.max(1, qty)) * 100),
+      payoutShare: Math.max(0, 100 - (paid / Math.max(1, qty)) * 100),
+      extra: `${pct.toFixed(0)}%`,
+    };
+  }
+  const amount = Math.round(base * m);
+  if (isImport) {
+    const duty = amount * (config.defaults.itemCost / 100);
+    const vat = (amount + duty) * (extraPct / 100);
+    const fees = duty + vat + config.defaults.shippingCost;
+    const total = amount + fees;
+    const feeShare = Math.min(100, (fees / Math.max(1, total)) * 100);
+    return {
+      col1: fmt(amount),
+      col2: fmt(duty),
+      col3: fmt(vat),
+      col4: fmt(total),
+      feeShare,
+      payoutShare: 100 - feeShare,
+      extra: `${feeShare.toFixed(1)}%`,
+    };
+  }
+  const fee =
+    config.slug === 'reserve-fee'
+      ? Math.min(250, Math.max(5, amount * 0.075))
+      : amount * (ratePct / 100) + fixedFee;
+  const payout = Math.max(0, amount - fee);
+  const feePct = amount > 0 ? (fee / amount) * 100 : 0;
+  return {
+    col1: fmt(amount),
+    col2: fmt(amount * (ratePct / 100)),
+    col3: fmt(fee),
+    col4: fmt(payout),
+    feeShare: Math.min(100, feePct),
+    payoutShare: Math.max(0, 100 - feePct),
+    extra: `${feePct.toFixed(1)}%`,
+  };
+});
+
+const faqs = buildSubFaqs(config);
+---
+
+<div class="guide-stack">
+  <section class="guide-card" aria-label={`How ${config.title} works`}>
+    <p class="guide-title">How {config.title} works?</p>
+    <p class="guide-lead">
+      {config.title} computes <strong>real-time 2027 fees, payout, and net profit in {cur}</strong> with an interactive {config.visualHeading.toLowerCase()}. Every slider and input updates the visuals instantaneously across 4 steps.
+    </p>
+    <div class="step-flow">
+      <div class="step-box">
+        <span class="step-num">1</span>
+        <p class="step-label">Enter sale inputs</p>
+        <p class="step-text">Type your amount, shipping charged, and sales tax rate in {cur}, or select one of the 3 quick presets.</p>
+      </div>
+      <div class="step-box">
+        <span class="step-num">2</span>
+        <p class="step-label">Apply 2027 rate</p>
+        <p class="step-text">The tool applies the {ratePct.toFixed(2)}% rate and {fmt(fixedFee)} fixed fee plus any extra percentage adjustment.</p>
+      </div>
+      <div class="step-box">
+        <span class="step-num">3</span>
+        <p class="step-label">Inspect live visual</p>
+        <p class="step-text">Read the {config.visualHeading.toLowerCase()} to compare fee share against payout and net profit immediately.</p>
+      </div>
+      <div class="step-box">
+        <span class="step-num">4</span>
+        <p class="step-label">Verify net payout</p>
+        <p class="step-text">Review the line-by-line breakdown card before listing or accepting a buyer offer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-card" aria-label={`${config.title} formula`}>
+    <p class="guide-title">{config.title} formula</p>
+    <p class="guide-lead">
+      The 2027 calculation for {config.title} uses <strong>4 direct formulas</strong> to estimate total deductions, payout, and net profit accurately.
+    </p>
+    <div class="formula-grid">
+      <div class="formula-box">
+        <p class="formula-name">Fee Calculation Base</p>
+        <p class="formula-eq tabular">Base = Sale Amount + Shipping Charged + Sales Tax</p>
+        <p class="formula-note">Set sales tax to 0%, if your marketplace order is tax-exempt or tax-excluded.</p>
+      </div>
+      <div class="formula-box">
+        <p class="formula-name">Total Fee Formula</p>
+        <p class="formula-eq tabular">
+          {isQuota
+            ? `Total Fee = max(0, Listings − ${config.quotaFreeCount ?? 250}) × ${fmt(fixedFee)}`
+            : `Total Fee = (Base × ${ratePct.toFixed(2)}%) + ${fmt(fixedFee)} + Extra Fee`}
+        </p>
+        <p class="formula-note">Default extra rate in {config.title} starts at {extraPct.toFixed(1)}%.</p>
+      </div>
+      <div class="formula-box">
+        <p class="formula-name">Net Payout Formula</p>
+        <p class="formula-eq tabular">Payout = (Sale Amount + Shipping Charged) − Total Fee</p>
+        <p class="formula-note">Payout equals the amount credited before subtracting Cost of Goods Sold (COGS) and shipping paid.</p>
+      </div>
+      <div class="formula-box">
+        <p class="formula-name">Net Profit Formula</p>
+        <p class="formula-eq tabular">Net Profit = Payout − (Item Cost + Shipping Paid)</p>
+        <p class="formula-note">Profit margin equals Net Profit divided by total revenue multiplied by 100.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-card" aria-label={`${config.title} conversion chart`}>
+    <p class="guide-title">{config.title} conversion chart</p>
+    <p class="guide-lead">
+      The 2027 conversion chart below compares <strong>6 sample amounts in {cur}</strong> using the default {ratePct.toFixed(2)}% rate and {fmt(fixedFee)} fixed fee for {config.title}.
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{isQuota ? 'Listings' : 'Amount'}</th>
+            <th>{isQuota ? 'Free Quota' : isImport ? 'Duty' : 'Rate Fee'}</th>
+            <th>{isImport ? 'VAT / GST' : 'Total Fee'}</th>
+            <th>{isQuota ? 'Paid Count' : isImport ? 'Landed Cost' : 'Payout'}</th>
+            <th>Share %</th>
+            <th>Visual Split</th>
+          </tr>
+        </thead>
+        <tbody class="tabular">
+          {chartRows.map((row) => (
+            <tr>
+              <td><strong>{row.col1}</strong></td>
+              <td>{row.col2}</td>
+              <td><strong>{row.col3}</strong></td>
+              <td style="color: var(--color-profit); font-weight: 700;">{row.col4}</td>
+              <td>{row.extra}</td>
+              <td>
+                <div class="mini-bar-track" aria-hidden="true">
+                  <div class="mini-bar-payout" style={`width:${row.payoutShare.toFixed(1)}%`}></div>
+                  <div class="mini-bar-fee" style={`width:${row.feeShare.toFixed(1)}%`}></div>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card" aria-label={`${config.title} FAQ`}>
+    <p class="guide-title">{config.title} FAQ (2027)</p>
+    <div class="faq-list">
+      {faqs.map((faq, idx) => (
+        <details class="faq-item" open={idx === 0}>
+          <summary class="faq-q">{faq.q}</summary>
+          <p class="faq-a" set:html={faq.a} />
+        </details>
+      ))}
+    </div>
+  </section>
+</div>
