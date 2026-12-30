@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   ogImagePath: '/og-image.svg',
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: 'Ebay Fees Calculator — Real-time seller fees, payout, and profit calculator',
+  ogImageAlt: 'Ebay Fees Calculator: Real-time seller fees, payout, and profit calculator',
   socialProfiles: [] as string[],
   lastUpdated: '2027-01-01',
 };
