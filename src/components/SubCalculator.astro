@@ -494,6 +494,12 @@ const configJson = JSON.stringify(config);
       // Best Offer applies extraPct as discount on sold price
       const isBestOffer = cfg.slug === 'best-offer-fee';
       const isCharity = cfg.slug === 'charity-fee';
+      const isConsignment = cfg.slug === 'consignment-split';
+      const isSneaker = cfg.slug === 'sneaker-fee';
+      const isRoi = cfg.slug === 'roi';
+      const is80Off = cfg.slug === '80-off-fees';
+      const isCancel = cfg.slug === 'cancellation-fee';
+
       const saleSold = isBestOffer ? effectiveSold * (1 - extraPct / 100) : effectiveSold;
       const revenue = saleSold + shipCharged;
       const taxAmt = revenue * (effTaxPct / 100);
@@ -502,6 +508,9 @@ const configJson = JSON.stringify(config);
       let fvfFee = feeBase * (activeFvfPct / 100);
       if (cfg.slug === 'reserve-fee') {
         fvfFee = Math.min(250, Math.max(5, effectiveSold * 0.075));
+      } else if (isSneaker) {
+        // Real eBay sneaker rule: flat 8% on ENTIRE sale if sold >= $150, else 13.6%
+        fvfFee = effectiveSold >= 150 ? feeBase * 0.08 : feeBase * 0.136;
       } else if (cfg.brackets && cfg.brackets.length > 1) {
         fvfFee = 0;
         let rem = feeBase;
@@ -517,7 +526,7 @@ const configJson = JSON.stringify(config);
       }
 
       const fixedFee = cfg.slug === 'reserve-fee' ? 0 : cfg.defaults.fixedFee;
-      const extraFee = isBestOffer || isCharity ? 0 : feeBase * (extraPct / 100);
+      const extraFee = isBestOffer || isCharity || isConsignment ? 0 : feeBase * (extraPct / 100);
       const charityAmt = isCharity ? saleSold * (extraPct / 100) : 0;
       const charityCredit = isCharity ? fvfFee * (extraPct / 100) : 0;
       const netFvf = Math.max(0, fvfFee - charityCredit);
@@ -527,24 +536,85 @@ const configJson = JSON.stringify(config);
       const netProfit = payout - itemCost - shipCost;
       const marginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
       const effFeePct = revenue > 0 ? (totalFees / revenue) * 100 : 0;
+      const totalCost = itemCost + shipCost;
+      const roiPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+
+      // Consignment split math (extraPct = consignor share %)
+      const consignorPct = isConsignment ? Math.max(0, Math.min(100, extraPct)) : 0;
+      const consignorPayout = isConsignment ? netProfit * (consignorPct / 100) : 0;
+      const storeCut = isConsignment ? netProfit - consignorPayout : 0;
+
+      // 80% off promo savings vs regular 12.8% rate
+      const regular80Fee = feeBase * 0.128 + fixedFee;
+      const promoSavings = Math.max(0, regular80Fee - totalFees);
 
       // Update KPIs
       const kpi1Card = document.getElementById('sc-kpi1-card')!;
       kpi1Card.classList.toggle('profit-positive', netProfit >= 0);
       kpi1Card.classList.toggle('profit-negative', netProfit < 0);
 
-      if (cfg.reverseMode) {
-        setKPI(1, 'Required list price', money(effectiveSold), `To keep ${money(sold)} profit`);
+      if (isConsignment) {
+        setKPI(1, 'Consignor payout', money(consignorPayout), `${consignorPct.toFixed(0)}% of net proceeds`);
+        setKPI(2, 'Store commission', money(storeCut), `${(100 - consignorPct).toFixed(0)}% of net proceeds`);
+        setKPI(3, 'eBay fees', money(totalFees), `${effFeePct.toFixed(1)}% of revenue`);
+        setKPI(4, 'Net proceeds', money(netProfit), `After fees & costs`);
+        visualBadge.textContent = `${consignorPct.toFixed(0)}/${(100 - consignorPct).toFixed(0)} split`;
+      } else if (isRoi) {
+        const mult = totalCost > 0 ? ((totalCost + netProfit) / totalCost) : 0;
+        setKPI(1, 'Return on investment', `${roiPct.toFixed(1)}%`, `${mult.toFixed(2)}x return on cost`);
+        setKPI(2, 'Net profit', money(netProfit), `Total cost: ${money(totalCost)}`);
+        setKPI(3, 'Profit margin', `${marginPct.toFixed(1)}%`, 'Share of revenue');
+        setKPI(4, 'Total eBay fees', money(totalFees), `${effFeePct.toFixed(1)}% effective`);
+        visualBadge.textContent = `${roiPct.toFixed(1)}% ROI`;
+      } else if (is80Off) {
+        setKPI(1, 'Total fee savings', money(promoSavings), `Vs. 12.8% regular rate`);
+        setKPI(2, 'Promo fee paid', money(totalFees), `2.56% + ${money(fixedFee)}`);
+        setKPI(3, 'Regular fee', money(regular80Fee), `Without promo offer`);
+        setKPI(4, 'Net profit', money(netProfit), `${marginPct.toFixed(1)}% margin`);
+        visualBadge.textContent = `Saved ${money(promoSavings)}`;
+      } else if (isCancel) {
+        const keptFee = toggleOn ? totalFees + 20 : fixedFee;
+        const refundedCredit = toggleOn ? 0 : Math.max(0, netFvf);
+        setKPI(1, 'Fee credit refunded', money(refundedCredit), toggleOn ? 'Dispute lost: no credit' : 'FVF credited back');
+        setKPI(2, 'Non-refundable fee', money(keptFee), toggleOn ? 'FVF + dispute fee' : 'Fixed order fee kept');
+        setKPI(3, 'Original FVF', money(netFvf), `${activeFvfPct.toFixed(1)}% rate`);
+        setKPI(4, 'Effective loss %', `${(revenue > 0 ? (keptFee / revenue) * 100 : 0).toFixed(1)}%`, 'Of sale revenue');
+        visualBadge.textContent = toggleOn ? 'No credit' : `${money(refundedCredit)} credit`;
       } else {
-        setKPI(1, netProfit >= 0 ? 'Net profit' : 'Net loss', money(netProfit), `Payout: ${money(payout)}`);
+        if (cfg.reverseMode) {
+          setKPI(1, 'Required list price', money(effectiveSold), `To keep ${money(sold)} profit`);
+        } else {
+          setKPI(1, netProfit >= 0 ? 'Net profit' : 'Net loss', money(netProfit), `Payout: ${money(payout)}`);
+        }
+        setKPI(2, 'Total fees', money(totalFees), `Fee base: ${money(feeBase)}`);
+        setKPI(3, 'Profit margin', `${marginPct.toFixed(1)}%`, 'Share of revenue');
+        setKPI(4, 'Effective fee rate', `${effFeePct.toFixed(1)}%`, `Fixed fee: ${money(fixedFee)}`);
+        visualBadge.textContent = `${effFeePct.toFixed(1)}% fee rate`;
       }
-      setKPI(2, 'Total fees', money(totalFees), `Fee base: ${money(feeBase)}`);
-      setKPI(3, 'Profit margin', `${marginPct.toFixed(1)}%`, 'Share of revenue');
-      setKPI(4, 'Effective fee rate', `${effFeePct.toFixed(1)}%`, `Fixed fee: ${money(fixedFee)}`);
-      visualBadge.textContent = `${effFeePct.toFixed(1)}% fee rate`;
 
       // Render Unique Visualization by visualType
-      if (cfg.visualType === 'comparison-bars' || cfg.visualType === 'category-rank') {
+      if (isConsignment) {
+        const splitBars = [
+          { label: `Consignor Payout (${consignorPct.toFixed(0)}%)`, amt: consignorPayout, color: 'var(--color-profit)' },
+          { label: `Store Cut (${(100 - consignorPct).toFixed(0)}%)`, amt: storeCut, color: 'var(--color-fee)' },
+          { label: 'eBay Fees', amt: totalFees, color: 'var(--color-ad)' },
+        ];
+        const maxAmt = Math.max(1, ...splitBars.map((s) => Math.abs(s.amt)));
+        visualContainer.innerHTML = `<div class="bar-compare-list">${splitBars
+          .map(
+            (s) => `
+            <div class="bar-compare-row">
+              <div class="bar-compare-top">
+                <span class="bar-compare-name">${s.label}</span>
+                <span class="bar-compare-val tabular">${money(s.amt)}</span>
+              </div>
+              <div class="bar-compare-track">
+                <div class="bar-compare-fill" style="width:${((Math.max(0, s.amt) / maxAmt) * 100).toFixed(1)}%;background:${s.color};"></div>
+              </div>
+            </div>`
+          )
+          .join('')}</div>`;
+      } else if (cfg.visualType === 'comparison-bars' || cfg.visualType === 'category-rank') {
         const list = (cfg.platforms ?? []).map((p) => {
           const fee = feeBase * (p.ratePct / 100) + p.fixedFee;
           return { ...p, fee, net: revenue - fee - itemCost - shipCost };
@@ -568,6 +638,29 @@ const configJson = JSON.stringify(config);
           .join('')}</div>`;
       } else if (cfg.visualType === 'bracket-bar') {
         const brackets = cfg.brackets ?? [];
+        if (isSneaker) {
+          const isAuth = effectiveSold >= 150;
+          visualContainer.innerHTML = `<div class="bracket-list">
+            <div class="bracket-row">
+              <div class="bracket-top">
+                <span>Under $150 (13.6% on full sale)</span>
+                <span class="tabular">${!isAuth ? `<strong>ACTIVE: ${money(feeBase * 0.136)} fee</strong>` : 'Not active'}</span>
+              </div>
+              <div class="bracket-track">
+                <div class="bracket-fill" style="width:${!isAuth ? '100' : '0'}%;background:var(--color-ad);"></div>
+              </div>
+            </div>
+            <div class="bracket-row">
+              <div class="bracket-top">
+                <span>$150+ Authenticity Guarantee (8% flat)</span>
+                <span class="tabular">${isAuth ? `<strong>ACTIVE: ${money(feeBase * 0.08)} fee</strong>` : 'Not active'}</span>
+              </div>
+              <div class="bracket-track">
+                <div class="bracket-fill" style="width:${isAuth ? '100' : '0'}%;background:var(--color-profit);"></div>
+              </div>
+            </div>
+          </div>`;
+        } else {
         let rem = cfg.slug === 'reserve-fee' ? effectiveSold : feeBase;
         let prev = 0;
         visualContainer.innerHTML = `<div class="bracket-list">${brackets
@@ -590,6 +683,7 @@ const configJson = JSON.stringify(config);
               </div>`;
           })
           .join('')}</div>`;
+        }
       } else if (cfg.visualType === 'waterfall') {
         const items = [
           { label: 'Revenue', val: revenue, color: 'var(--color-item)' },
@@ -716,18 +810,32 @@ const configJson = JSON.stringify(config);
       }
 
       // Breakdown Table
+      const displayFvfPct = isSneaker ? (effectiveSold >= 150 ? 8 : 13.6) : activeFvfPct;
       const rows: { name: string; val: string; cls?: string; total?: boolean }[] = [
         { name: cfg.reverseMode ? 'Solved listing price' : 'Sold price', val: money(saleSold) },
         { name: 'Shipping charged', val: money(shipCharged) },
         { name: `Sales tax (${effTaxPct.toFixed(1)}%)`, val: money(taxAmt) },
-        { name: `Fee (${activeFvfPct.toFixed(2)}%${cfg.slug === 'reserve-fee' ? ' capped $250' : ''})`, val: `-${money(netFvf)}`, cls: 'is-negative' },
+        { name: `Fee (${displayFvfPct.toFixed(2)}%${cfg.slug === 'reserve-fee' ? ' capped $250' : ''})`, val: `-${money(netFvf)}`, cls: 'is-negative' },
       ];
       if (fixedFee > 0) rows.push({ name: 'Fixed per-order fee', val: `-${money(fixedFee)}`, cls: 'is-negative' });
       if (extraFee > 0) rows.push({ name: `${cfg.extraPctLabel ?? 'Extra fee'} (${extraPct.toFixed(1)}%)`, val: `-${money(extraFee)}`, cls: 'is-negative' });
       if (isCharity) rows.push({ name: `Charity donation (${extraPct}%)`, val: `-${money(charityAmt)}`, cls: 'is-negative' });
       rows.push({ name: 'eBay payout', val: money(payout) });
       rows.push({ name: 'Item cost + shipping paid', val: `-${money(itemCost + shipCost)}`, cls: 'is-negative' });
-      rows.push({ name: 'Net profit', val: money(netProfit), cls: netProfit >= 0 ? 'is-positive' : 'is-negative', total: true });
+      if (isConsignment) {
+        rows.push({ name: `Consignor payout (${consignorPct.toFixed(0)}%)`, val: money(consignorPayout), cls: 'is-positive' });
+        rows.push({ name: `Store commission (${(100 - consignorPct).toFixed(0)}%)`, val: money(storeCut), cls: storeCut >= 0 ? 'is-positive' : 'is-negative', total: true });
+      } else if (is80Off) {
+        rows.push({ name: 'Regular 12.8% fee', val: money(regular80Fee) });
+        rows.push({ name: 'Total fee savings (80% off)', val: money(promoSavings), cls: 'is-positive', total: true });
+      } else if (isCancel) {
+        const refundedCredit = toggleOn ? 0 : Math.max(0, netFvf);
+        const keptFee = toggleOn ? totalFees + 20 : fixedFee;
+        rows.push({ name: 'Refunded fee credit', val: `+${money(refundedCredit)}`, cls: 'is-positive' });
+        rows.push({ name: 'Non-refundable cost', val: `-${money(keptFee)}`, cls: 'is-negative', total: true });
+      } else {
+        rows.push({ name: 'Net profit', val: money(netProfit), cls: netProfit >= 0 ? 'is-positive' : 'is-negative', total: true });
+      }
       renderBreakdown(rows);
     }
 
