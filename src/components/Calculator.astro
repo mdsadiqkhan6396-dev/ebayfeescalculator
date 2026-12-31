@@ -385,33 +385,152 @@ import { CATEGORIES } from '../data/feeRates';
   </div>
 </section>
 
-<!-- Full-Width Real-Time Price Sensitivity Curve -->
-<section class="card sensitivity-card" aria-label="Price sensitivity chart">
-  <p class="calc-heading">
-    <span>Profit vs. Sold Price</span>
-    <span class="field-live-tag tabular" id="curve-current-label">Current: $100.00</span>
-  </p>
-  <div class="sensitivity-wrap">
-    <svg id="sensitivity-svg" class="sensitivity-svg" viewBox="0 0 840 240" role="img" aria-label="Line chart of net profit across different sold prices">
-      <defs>
-        <linearGradient id="profit-area-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.24"></stop>
-          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"></stop>
-        </linearGradient>
-      </defs>
-      <g id="chart-grid"></g>
-      <line id="chart-zero-line" class="chart-zero-line" x1="60" y1="120" x2="812" y2="120"></line>
-      <path id="chart-area" class="chart-area" d=""></path>
-      <path id="chart-line" class="chart-line" d=""></path>
-      <line id="chart-marker-line" class="chart-marker-line" x1="400" y1="20" x2="400" y2="205"></line>
-      <circle id="chart-marker-dot" class="chart-marker-dot" cx="400" cy="100" r="6"></circle>
-      <g id="chart-labels"></g>
-    </svg>
+<!-- Full-Width Modern Interactive Price Sensitivity Chart -->
+<section class="card sensitivity-card sens-pro" aria-label="Price sensitivity chart">
+  <div class="sens-header">
+    <div class="sens-title-block">
+      <p class="calc-heading sens-heading">
+        <span>Profit vs. Sold Price</span>
+      </p>
+      <p class="sens-subtitle">Hover or drag to inspect any price. Click anywhere to apply it.</p>
+    </div>
+    <div class="sens-controls">
+      <div class="sens-range-pills" role="group" aria-label="Chart price range">
+        <button type="button" class="sens-pill" data-chart-range="compact" aria-pressed="true">Compact</button>
+        <button type="button" class="sens-pill" data-chart-range="wide" aria-pressed="false">Wide</button>
+        <button type="button" class="sens-pill" data-chart-range="scale" aria-pressed="false">Scale</button>
+      </div>
+      <span class="sens-current-badge tabular" id="curve-current-label">Current: $100.00</span>
+    </div>
   </div>
-  <div class="sensitivity-meta tabular">
-    <span>Break-even price: <strong id="meta-breakeven">$0.00</strong></span>
-    <span>Profit at +$20: <strong id="meta-plus20">$0.00</strong></span>
-    <span>Profit at -$20: <strong id="meta-minus20">$0.00</strong></span>
+
+  <div class="sensitivity-wrap sens-stage" id="sens-stage">
+    <svg
+      id="sensitivity-svg"
+      class="sensitivity-svg"
+      viewBox="0 0 880 300"
+      role="img"
+      aria-label="Interactive line chart of net profit across different sold prices"
+    >
+      <defs>
+        <linearGradient id="sens-profit-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.34"></stop>
+          <stop offset="70%" stop-color="#10b981" stop-opacity="0.08"></stop>
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"></stop>
+        </linearGradient>
+        <linearGradient id="sens-loss-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.02"></stop>
+          <stop offset="100%" stop-color="#ef4444" stop-opacity="0.28"></stop>
+        </linearGradient>
+        <linearGradient id="sens-profit-stroke" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#059669"></stop>
+          <stop offset="100%" stop-color="#10b981"></stop>
+        </linearGradient>
+        <filter id="sens-dot-glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
+          <feMerge>
+            <feMergeNode in="blur"></feMergeNode>
+            <feMergeNode in="SourceGraphic"></feMergeNode>
+          </feMerge>
+        </filter>
+        <clipPath id="sens-clip-profit">
+          <rect id="sens-clip-profit-rect" x="64" y="0" width="788" height="150"></rect>
+        </clipPath>
+        <clipPath id="sens-clip-loss">
+          <rect id="sens-clip-loss-rect" x="64" y="150" width="788" height="150"></rect>
+        </clipPath>
+      </defs>
+
+      <!-- Background zones -->
+      <rect id="sens-zone-profit" x="64" y="26" width="788" height="120" fill="url(#sens-profit-fill)" opacity="0.22" rx="6"></rect>
+      <rect id="sens-zone-loss" x="64" y="146" width="788" height="100" fill="url(#sens-loss-fill)" opacity="0.2" rx="6"></rect>
+
+      <!-- Grid & Axes -->
+      <g id="chart-grid"></g>
+      <line id="chart-zero-line" class="chart-zero-line" x1="64" y1="150" x2="852" y2="150"></line>
+      <g id="chart-zero-badge"></g>
+
+      <!-- Clipped Dual-Color Area Fills -->
+      <path id="chart-area-profit" d="" fill="url(#sens-profit-fill)" clip-path="url(#sens-clip-profit)"></path>
+      <path id="chart-area-loss" d="" fill="url(#sens-loss-fill)" clip-path="url(#sens-clip-loss)"></path>
+
+      <!-- Clipped Dual-Color Lines -->
+      <path id="chart-line-profit" class="chart-line-profit" d="" clip-path="url(#sens-clip-profit)"></path>
+      <path id="chart-line-loss" class="chart-line-loss" d="" clip-path="url(#sens-clip-loss)"></path>
+
+      <!-- Break-even Node -->
+      <g id="chart-breakeven-node"></g>
+
+      <!-- Active Current Price Anchor -->
+      <line id="chart-marker-line" class="chart-marker-line" x1="400" y1="26" x2="400" y2="256"></line>
+      <circle id="chart-marker-pulse" class="chart-marker-pulse" cx="400" cy="120" r="14"></circle>
+      <circle id="chart-marker-dot" class="chart-marker-dot" cx="400" cy="120" r="6.5" filter="url(#sens-dot-glow)"></circle>
+      <g id="chart-current-callout"></g>
+
+      <!-- Axis Labels -->
+      <g id="chart-labels"></g>
+
+      <!-- Hover Scrub Crosshair -->
+      <g id="chart-hover-layer" opacity="0" style="pointer-events: none;">
+        <line id="chart-hover-line" class="chart-hover-line" x1="0" y1="26" x2="0" y2="256"></line>
+        <circle id="chart-hover-ring" class="chart-hover-ring" cx="0" cy="0" r="10"></circle>
+        <circle id="chart-hover-dot" class="chart-hover-dot" cx="0" cy="0" r="5"></circle>
+      </g>
+
+      <!-- Transparent Hit Layer -->
+      <rect id="chart-hit-rect" x="64" y="20" width="788" height="240" fill="transparent" style="cursor: crosshair;"></rect>
+    </svg>
+
+    <!-- Glassmorphic Floating Tooltip -->
+    <div id="sens-tooltip" class="sens-tooltip" hidden>
+      <div class="sens-tt-head">
+        <span class="sens-tt-price tabular" id="tt-price">$100.00</span>
+        <span class="sens-tt-zone" id="tt-zone">Profit</span>
+      </div>
+      <div class="sens-tt-grid tabular">
+        <div><span class="sens-tt-k">Net profit</span><strong id="tt-profit" class="sens-tt-v">$0.00</strong></div>
+        <div><span class="sens-tt-k">Margin</span><strong id="tt-margin" class="sens-tt-v">0.0%</strong></div>
+        <div><span class="sens-tt-k">eBay fees</span><strong id="tt-fees" class="sens-tt-v">$0.00</strong></div>
+        <div><span class="sens-tt-k">ROI</span><strong id="tt-roi" class="sens-tt-v">0.0%</strong></div>
+      </div>
+      <span class="sens-tt-hint">Click to apply this price</span>
+    </div>
+  </div>
+
+  <!-- 4 Modern Metric Stat Tiles -->
+  <div class="sens-stats-grid tabular">
+    <div class="sens-stat-tile">
+      <span class="sens-stat-label">
+        <span class="sens-dot" style="background: var(--color-ad);"></span>
+        Break-even price
+      </span>
+      <span class="sens-stat-value" id="meta-breakeven">$0.00</span>
+      <span class="sens-stat-sub" id="meta-breakeven-sub">Min price for $0.00 profit</span>
+    </div>
+    <div class="sens-stat-tile" id="stat-minus20-tile">
+      <span class="sens-stat-label">
+        <span class="sens-dot" style="background: var(--color-loss);"></span>
+        Profit at -$20
+      </span>
+      <span class="sens-stat-value" id="meta-minus20">$0.00</span>
+      <span class="sens-stat-sub" id="meta-minus20-sub">If lowered by $20</span>
+    </div>
+    <div class="sens-stat-tile sens-stat-featured" id="stat-current-tile">
+      <span class="sens-stat-label">
+        <span class="sens-dot" style="background: var(--color-profit);"></span>
+        Current profit
+      </span>
+      <span class="sens-stat-value" id="meta-current-profit">$0.00</span>
+      <span class="sens-stat-sub" id="meta-current-margin">Margin: 0.0%</span>
+    </div>
+    <div class="sens-stat-tile" id="stat-plus20-tile">
+      <span class="sens-stat-label">
+        <span class="sens-dot" style="background: var(--accent);"></span>
+        Profit at +$20
+      </span>
+      <span class="sens-stat-value" id="meta-plus20">$0.00</span>
+      <span class="sens-stat-sub" id="meta-plus20-sub">If raised by $20</span>
+    </div>
   </div>
 </section>
 
@@ -614,29 +733,67 @@ import { CATEGORIES } from '../data/feeRates';
     }
   }
 
+  let chartRangeMode: 'compact' | 'wide' | 'scale' = 'compact';
+  let chartState = {
+    minP: 0,
+    maxP: 180,
+    minY: -20,
+    maxY: 120,
+    padLeft: 64,
+    padRight: 28,
+    padTop: 26,
+    padBottom: 44,
+    width: 880,
+    height: 300,
+    plotW: 788,
+    plotH: 230,
+  };
+
+  function xOfPrice(p: number): number {
+    return chartState.padLeft + ((p - chartState.minP) / (chartState.maxP - chartState.minP || 1)) * chartState.plotW;
+  }
+
+  function yOfProfit(val: number): number {
+    return chartState.padTop + ((chartState.maxY - val) / (chartState.maxY - chartState.minY || 1)) * chartState.plotH;
+  }
+
   function renderSensitivityChart(input: CalcInput, currentRes: CalcResult, breakEven: number) {
     const gridG = document.getElementById('chart-grid')!;
     const labelsG = document.getElementById('chart-labels')!;
     const zeroLine = document.getElementById('chart-zero-line')!;
-    const areaPath = document.getElementById('chart-area')!;
-    const linePath = document.getElementById('chart-line')!;
+    const zeroBadgeG = document.getElementById('chart-zero-badge')!;
+    const areaProfit = document.getElementById('chart-area-profit')!;
+    const areaLoss = document.getElementById('chart-area-loss')!;
+    const lineProfit = document.getElementById('chart-line-profit')!;
+    const lineLoss = document.getElementById('chart-line-loss')!;
+    const clipProfitRect = document.getElementById('sens-clip-profit-rect')!;
+    const clipLossRect = document.getElementById('sens-clip-loss-rect')!;
+    const zoneProfit = document.getElementById('sens-zone-profit')!;
+    const zoneLoss = document.getElementById('sens-zone-loss')!;
+    const breakevenG = document.getElementById('chart-breakeven-node')!;
     const markerLine = document.getElementById('chart-marker-line')!;
+    const markerPulse = document.getElementById('chart-marker-pulse')!;
     const markerDot = document.getElementById('chart-marker-dot')!;
+    const calloutG = document.getElementById('chart-current-callout')!;
 
-    const padLeft = 62;
-    const padRight = 28;
-    const padTop = 22;
-    const padBottom = 34;
-    const width = 840;
-    const height = 240;
-    const plotW = width - padLeft - padRight;
-    const plotH = height - padTop - padBottom;
+    const { padLeft, padRight, padTop, padBottom, width, height, plotW, plotH } = chartState;
+    const basePrice = Math.max(15, input.soldPrice);
 
-    const basePrice = Math.max(10, input.soldPrice);
-    const minP = Math.max(0, Math.floor(basePrice * 0.4));
-    const maxP = Math.ceil(basePrice * 1.8);
-    const steps = 28;
+    let minP = 0;
+    let maxP = 180;
+    if (chartRangeMode === 'compact') {
+      minP = Math.max(0, Math.floor(basePrice * 0.35));
+      maxP = Math.ceil(basePrice * 1.85);
+    } else if (chartRangeMode === 'wide') {
+      minP = Math.max(0, Math.floor(basePrice * 0.1));
+      maxP = Math.ceil(basePrice * 2.6);
+    } else {
+      minP = Math.max(0, Math.floor(basePrice * 0.4));
+      maxP = Math.ceil(basePrice * 4.0);
+    }
+    if (maxP <= minP + 10) maxP = minP + 50;
 
+    const steps = 40;
     const points: { price: number; profit: number }[] = [];
     for (let i = 0; i <= steps; i++) {
       const p = minP + ((maxP - minP) * i) / steps;
@@ -646,68 +803,242 @@ import { CATEGORIES } from '../data/feeRates';
 
     let minY = Math.min(0, ...points.map((pt) => pt.profit));
     let maxY = Math.max(10, ...points.map((pt) => pt.profit));
-    const yPad = (maxY - minY) * 0.12 || 10;
+    const yPad = (maxY - minY) * 0.16 || 15;
     minY -= yPad;
     maxY += yPad;
 
-    const xOf = (p: number) => padLeft + ((p - minP) / (maxP - minP || 1)) * plotW;
-    const yOf = (val: number) => padTop + ((maxY - val) / (maxY - minY || 1)) * plotH;
+    chartState.minP = minP;
+    chartState.maxP = maxP;
+    chartState.minY = minY;
+    chartState.maxY = maxY;
 
-    // Grid lines
+    // Hairline horizontal grid + subtle vertical ticks
     let gridHtml = '';
     let labelHtml = '';
     const yTicks = 4;
     for (let i = 0; i <= yTicks; i++) {
       const val = minY + ((maxY - minY) * i) / yTicks;
-      const y = yOf(val);
+      const y = yOfProfit(val);
       gridHtml += `<line class="chart-grid-line" x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" />`;
-      labelHtml += `<text class="chart-axis-text" x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${val < 0 ? '-' : ''}$${Math.abs(Math.round(val))}</text>`;
+      labelHtml += `<text class="chart-axis-text" x="${padLeft - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end">${val < 0 ? '-' : ''}$${Math.abs(Math.round(val)).toLocaleString('en-US')}</text>`;
     }
 
     const xTicks = 5;
     for (let i = 0; i <= xTicks; i++) {
       const p = minP + ((maxP - minP) * i) / xTicks;
-      const x = xOf(p);
-      labelHtml += `<text class="chart-axis-text" x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle">$${Math.round(p)}</text>`;
+      const x = xOfPrice(p);
+      gridHtml += `<line class="chart-vtick" x1="${x.toFixed(1)}" y1="${padTop + plotH}" x2="${x.toFixed(1)}" y2="${padTop + plotH + 5}" />`;
+      labelHtml += `<text class="chart-axis-text" x="${x.toFixed(1)}" y="${height - 14}" text-anchor="middle">$${Math.round(p).toLocaleString('en-US')}</text>`;
     }
 
     gridG.innerHTML = gridHtml;
     labelsG.innerHTML = labelHtml;
 
-    const zeroY = Math.min(padTop + plotH, Math.max(padTop, yOf(0)));
-    zeroLine.setAttribute('y1', zeroY.toFixed(1));
-    zeroLine.setAttribute('y2', zeroY.toFixed(1));
+    const zeroY = Math.min(padTop + plotH, Math.max(padTop, yOfProfit(0)));
     zeroLine.setAttribute('x1', String(padLeft));
     zeroLine.setAttribute('x2', String(width - padRight));
+    zeroLine.setAttribute('y1', zeroY.toFixed(1));
+    zeroLine.setAttribute('y2', zeroY.toFixed(1));
+
+    // $0 Break-even axis pill
+    zeroBadgeG.innerHTML = `
+      <rect x="${padLeft + 6}" y="${(zeroY - 10).toFixed(1)}" width="34" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1"></rect>
+      <text x="${padLeft + 23}" y="${(zeroY + 4).toFixed(1)}" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="700">$0</text>
+    `;
+
+    // Clip rects for dual-zone profit/loss rendering
+    clipProfitRect.setAttribute('x', String(padLeft));
+    clipProfitRect.setAttribute('y', '0');
+    clipProfitRect.setAttribute('width', String(plotW));
+    clipProfitRect.setAttribute('height', zeroY.toFixed(1));
+
+    clipLossRect.setAttribute('x', String(padLeft));
+    clipLossRect.setAttribute('y', zeroY.toFixed(1));
+    clipLossRect.setAttribute('width', String(plotW));
+    clipLossRect.setAttribute('height', Math.max(0, height - zeroY).toFixed(1));
+
+    // Soft zone tints
+    zoneProfit.setAttribute('x', String(padLeft));
+    zoneProfit.setAttribute('y', String(padTop));
+    zoneProfit.setAttribute('width', String(plotW));
+    zoneProfit.setAttribute('height', Math.max(0, zeroY - padTop).toFixed(1));
+
+    zoneLoss.setAttribute('x', String(padLeft));
+    zoneLoss.setAttribute('y', zeroY.toFixed(1));
+    zoneLoss.setAttribute('width', String(plotW));
+    zoneLoss.setAttribute('height', Math.max(0, padTop + plotH - zeroY).toFixed(1));
 
     const dLine = points
-      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xOf(pt.price).toFixed(1)} ${yOf(pt.profit).toFixed(1)}`)
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xOfPrice(pt.price).toFixed(1)} ${yOfProfit(pt.profit).toFixed(1)}`)
       .join(' ');
-    const dArea = `${dLine} L ${xOf(maxP).toFixed(1)} ${zeroY.toFixed(1)} L ${xOf(minP).toFixed(1)} ${zeroY.toFixed(1)} Z`;
+    const dArea = `${dLine} L ${xOfPrice(maxP).toFixed(1)} ${zeroY.toFixed(1)} L ${xOfPrice(minP).toFixed(1)} ${zeroY.toFixed(1)} Z`;
 
-    linePath.setAttribute('d', dLine);
-    areaPath.setAttribute('d', dArea);
+    lineProfit.setAttribute('d', dLine);
+    lineLoss.setAttribute('d', dLine);
+    areaProfit.setAttribute('d', dArea);
+    areaLoss.setAttribute('d', dArea);
 
-    const cx = xOf(Math.min(maxP, Math.max(minP, input.soldPrice)));
-    const cy = yOf(currentRes.netProfit);
+    // Break-even crossover marker
+    if (breakEven >= minP && breakEven <= maxP) {
+      const bx = xOfPrice(breakEven);
+      const pillW = 104;
+      const pillX = Math.min(width - padRight - pillW - 4, Math.max(padLeft + 46, bx - pillW / 2));
+      const pillY = zeroY + 12 > padTop + plotH - 22 ? zeroY - 30 : zeroY + 11;
+      breakevenG.innerHTML = `
+        <circle cx="${bx.toFixed(1)}" cy="${zeroY.toFixed(1)}" r="5" fill="#d97706" stroke="var(--bg-elevated)" stroke-width="2.5"></circle>
+        <rect x="${pillX.toFixed(1)}" y="${pillY.toFixed(1)}" width="${pillW}" height="21" rx="10.5" fill="var(--bg-elevated)" stroke="#d97706" stroke-width="1.25"></rect>
+        <text x="${(pillX + pillW / 2).toFixed(1)}" y="${(pillY + 14).toFixed(1)}" text-anchor="middle" fill="#d97706" font-size="10.5" font-weight="700">Break-even $${Math.round(breakEven)}</text>
+      `;
+    } else {
+      breakevenG.innerHTML = '';
+    }
+
+    // Current price glowing marker & floating callout pill
+    const cx = xOfPrice(Math.min(maxP, Math.max(minP, input.soldPrice)));
+    const cy = yOfProfit(currentRes.netProfit);
+    const isProfit = currentRes.netProfit >= 0;
+    const dotColor = isProfit ? 'var(--color-profit)' : 'var(--color-loss)';
+
     markerLine.setAttribute('x1', cx.toFixed(1));
     markerLine.setAttribute('x2', cx.toFixed(1));
     markerLine.setAttribute('y1', String(padTop));
     markerLine.setAttribute('y2', String(padTop + plotH));
+    markerLine.setAttribute('stroke', dotColor);
+
+    markerPulse.setAttribute('cx', cx.toFixed(1));
+    markerPulse.setAttribute('cy', cy.toFixed(1));
+    markerPulse.setAttribute('fill', dotColor);
+
     markerDot.setAttribute('cx', cx.toFixed(1));
     markerDot.setAttribute('cy', cy.toFixed(1));
-    markerDot.setAttribute(
-      'fill',
-      currentRes.netProfit >= 0 ? 'var(--color-profit)' : 'var(--color-loss)'
-    );
+    markerDot.setAttribute('fill', dotColor);
 
+    const callLabel = `${formatMoney(input.soldPrice)}  ${isProfit ? '+' : ''}${formatSignedMoney(currentRes.netProfit)}`;
+    const callW = Math.max(122, callLabel.length * 6.8 + 18);
+    const callX = Math.min(width - padRight - callW - 4, Math.max(padLeft + 4, cx - callW / 2));
+    const callY = cy - 38 < padTop ? cy + 16 : cy - 36;
+    calloutG.innerHTML = `
+      <rect x="${callX.toFixed(1)}" y="${callY.toFixed(1)}" width="${callW.toFixed(1)}" height="24" rx="12" fill="var(--text-primary)" opacity="0.94"></rect>
+      <text x="${(callX + callW / 2).toFixed(1)}" y="${(callY + 15.5).toFixed(1)}" text-anchor="middle" fill="var(--bg-elevated)" font-size="11" font-weight="700">${callLabel}</text>
+    `;
+
+    // Update 4 modern stat tiles
     const plus20 = computeFees({ ...input, soldPrice: input.soldPrice + 20 }).netProfit;
     const minus20 = computeFees({ ...input, soldPrice: Math.max(0, input.soldPrice - 20) }).netProfit;
+    const diffPlus = plus20 - currentRes.netProfit;
+    const diffMinus = minus20 - currentRes.netProfit;
+
     document.getElementById('curve-current-label')!.textContent = `Current: ${formatMoney(input.soldPrice)}`;
     document.getElementById('meta-breakeven')!.textContent = formatMoney(breakEven);
-    document.getElementById('meta-plus20')!.textContent = formatSignedMoney(plus20);
-    document.getElementById('meta-minus20')!.textContent = formatSignedMoney(minus20);
+    document.getElementById('meta-breakeven-sub')!.textContent =
+      input.soldPrice >= breakEven
+        ? `${formatMoney(input.soldPrice - breakEven)} above break-even`
+        : `${formatMoney(breakEven - input.soldPrice)} below break-even`;
+
+    const elPlus = document.getElementById('meta-plus20')!;
+    elPlus.textContent = formatSignedMoney(plus20);
+    elPlus.style.color = plus20 >= 0 ? 'var(--color-profit)' : 'var(--color-loss)';
+    document.getElementById('meta-plus20-sub')!.textContent = `${diffPlus >= 0 ? '+' : ''}${formatSignedMoney(diffPlus)} vs. current`;
+
+    const elMinus = document.getElementById('meta-minus20')!;
+    elMinus.textContent = formatSignedMoney(minus20);
+    elMinus.style.color = minus20 >= 0 ? 'var(--color-profit)' : 'var(--color-loss)';
+    document.getElementById('meta-minus20-sub')!.textContent = `${formatSignedMoney(diffMinus)} vs. current`;
+
+    const elCur = document.getElementById('meta-current-profit')!;
+    elCur.textContent = formatSignedMoney(currentRes.netProfit);
+    elCur.style.color = isProfit ? 'var(--color-profit)' : 'var(--color-loss)';
+    document.getElementById('meta-current-margin')!.textContent = `Margin: ${currentRes.marginPct.toFixed(1)}%`;
   }
+
+  // Interactive hover scrub + click-to-set price
+  const sensSvg = document.getElementById('sensitivity-svg') as SVGSVGElement | null;
+  const hitRect = document.getElementById('chart-hit-rect');
+  const hoverLayer = document.getElementById('chart-hover-layer');
+  const hoverLine = document.getElementById('chart-hover-line');
+  const hoverRing = document.getElementById('chart-hover-ring');
+  const hoverDot = document.getElementById('chart-hover-dot');
+  const sensTooltip = document.getElementById('sens-tooltip') as HTMLElement | null;
+  const sensStage = document.getElementById('sens-stage') as HTMLElement | null;
+
+  function updateHoverFromClientX(clientX: number) {
+    if (!sensSvg || !hoverLayer || !hoverLine || !hoverRing || !hoverDot || !sensTooltip || !sensStage) return;
+    const rect = sensSvg.getBoundingClientRect();
+    const scaleX = chartState.width / (rect.width || 1);
+    const svgX = (clientX - rect.left) * scaleX;
+    const clampedX = Math.max(chartState.padLeft, Math.min(chartState.width - chartState.padRight, svgX));
+    const ratio = (clampedX - chartState.padLeft) / (chartState.plotW || 1);
+    const price = chartState.minP + ratio * (chartState.maxP - chartState.minP);
+
+    const input = getInput();
+    const r = computeFees({ ...input, soldPrice: price });
+    const dotY = Math.max(chartState.padTop, Math.min(chartState.padTop + chartState.plotH, yOfProfit(r.netProfit)));
+    const isProf = r.netProfit >= 0;
+    const col = isProf ? 'var(--color-profit)' : 'var(--color-loss)';
+
+    hoverLayer.setAttribute('opacity', '1');
+    hoverLine.setAttribute('x1', clampedX.toFixed(1));
+    hoverLine.setAttribute('x2', clampedX.toFixed(1));
+    hoverLine.setAttribute('y1', String(chartState.padTop));
+    hoverLine.setAttribute('y2', String(chartState.padTop + chartState.plotH));
+    hoverRing.setAttribute('cx', clampedX.toFixed(1));
+    hoverRing.setAttribute('cy', dotY.toFixed(1));
+    hoverRing.setAttribute('fill', col);
+    hoverDot.setAttribute('cx', clampedX.toFixed(1));
+    hoverDot.setAttribute('cy', dotY.toFixed(1));
+    hoverDot.setAttribute('fill', col);
+
+    document.getElementById('tt-price')!.textContent = formatMoney(price);
+    const zoneEl = document.getElementById('tt-zone')!;
+    zoneEl.textContent = isProf ? 'Profit zone' : 'Loss zone';
+    zoneEl.className = `sens-tt-zone ${isProf ? 'is-profit' : 'is-loss'}`;
+
+    const ttProfit = document.getElementById('tt-profit')!;
+    ttProfit.textContent = formatSignedMoney(r.netProfit);
+    ttProfit.style.color = col;
+    document.getElementById('tt-margin')!.textContent = `${r.marginPct.toFixed(1)}%`;
+    document.getElementById('tt-fees')!.textContent = formatMoney(r.totalFees);
+    document.getElementById('tt-roi')!.textContent = `${r.roiPct.toFixed(1)}%`;
+
+    sensTooltip.hidden = false;
+    const stageRect = sensStage.getBoundingClientRect();
+    const ttW = sensTooltip.offsetWidth || 195;
+    const relX = clientX - stageRect.left;
+    const leftPos = relX + 18 + ttW > stageRect.width ? Math.max(8, relX - ttW - 16) : relX + 16;
+    const topPos = Math.max(8, Math.min(stageRect.height - 130, (dotY / chartState.height) * rect.height - 20));
+    sensTooltip.style.left = `${leftPos}px`;
+    sensTooltip.style.top = `${topPos}px`;
+    return price;
+  }
+
+  hitRect?.addEventListener('pointermove', (e) => {
+    updateHoverFromClientX((e as PointerEvent).clientX);
+  });
+
+  hitRect?.addEventListener('pointerleave', () => {
+    hoverLayer?.setAttribute('opacity', '0');
+    if (sensTooltip) sensTooltip.hidden = true;
+  });
+
+  hitRect?.addEventListener('click', (e) => {
+    const picked = updateHoverFromClientX((e as MouseEvent).clientX);
+    if (picked !== undefined && isFinite(picked)) {
+      const rounded = Math.round(picked * 100) / 100;
+      elSoldPrice.value = String(rounded);
+      elSoldPriceRange.value = String(Math.max(0, Math.min(2000, Math.round(rounded))));
+      render();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-chart-range]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      chartRangeMode = (btn.dataset.chartRange as 'compact' | 'wide' | 'scale') || 'compact';
+      document.querySelectorAll<HTMLButtonElement>('[data-chart-range]').forEach((b) =>
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')
+      );
+      render();
+    });
+  });
 
   function render() {
     const input = getInput();
