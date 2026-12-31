@@ -43,6 +43,37 @@
   color: var(--text-primary);
 }
 
+/* Marketplace Region Switcher */
+.region-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.region-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.region-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.region-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
 /* Presets & Reset Bar */
 .preset-bar {
   display: flex;

@@ -10,6 +10,15 @@ import { CATEGORIES } from '../data/feeRates';
       <button type="button" class="reset-btn" id="reset-calc">Reset</button>
     </p>
 
+    <nav class="region-bar" aria-label="Marketplace regions">
+      <a href="/" class="region-pill is-active">US</a>
+      <a href="/uk/" class="region-pill">UK</a>
+      <a href="/australia/" class="region-pill">AU</a>
+      <a href="/canada/" class="region-pill">CA</a>
+      <a href="/germany/" class="region-pill">DE</a>
+      <a href="/france/" class="region-pill">FR</a>
+    </nav>
+
     <div class="preset-bar" aria-label="Quick presets">
       <button type="button" class="preset-btn" data-preset="25">$25 Item</button>
       <button type="button" class="preset-btn" data-preset="100">$100 Electronics</button>
@@ -104,6 +113,22 @@ import { CATEGORIES } from '../data/feeRates';
             id="shipping-cost"
             class="has-prefix tabular"
             value="10.50"
+            min="0"
+            max="10000"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="field full">
+        <label for="other-cost">Other / packaging cost</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input
+            type="number"
+            id="other-cost"
+            class="has-prefix tabular"
+            value="0"
             min="0"
             max="10000"
             step="0.01"
@@ -334,7 +359,10 @@ import { CATEGORIES } from '../data/feeRates';
 
     <!-- Detailed Fee Breakdown -->
     <div class="card">
-      <p class="calc-heading">Detailed Payout & Fee Breakdown</p>
+      <p class="calc-heading">
+        <span>Detailed Payout & Fee Breakdown</span>
+        <button type="button" class="reset-btn" id="copy-summary-btn">Copy summary</button>
+      </p>
       <div class="breakdown-list tabular">
         <div class="breakdown-row">
           <span class="breakdown-name">Total revenue (item + shipping charged)</span>
@@ -567,6 +595,7 @@ import { CATEGORIES } from '../data/feeRates';
     salesTaxPct: number;
     itemCost: number;
     shippingCost: number;
+    otherCost: number;
     categoryId: string;
     storeSub: boolean;
     sellerLevel: 'below' | 'standard' | 'top';
@@ -650,7 +679,7 @@ import { CATEGORIES } from '../data/feeRates';
 
     const totalFees = fvfAfterAdj + orderFee + intlFee + adFee;
     const payout = revenue - totalFees;
-    const totalCost = Math.max(0, input.itemCost) + Math.max(0, input.shippingCost);
+    const totalCost = Math.max(0, input.itemCost) + Math.max(0, input.shippingCost) + Math.max(0, input.otherCost);
     const netProfit = payout - totalCost;
 
     const marginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
@@ -701,6 +730,7 @@ import { CATEGORIES } from '../data/feeRates';
   const elSalesTax = document.getElementById('sales-tax') as HTMLInputElement;
   const elItemCost = document.getElementById('item-cost') as HTMLInputElement;
   const elShippingCost = document.getElementById('shipping-cost') as HTMLInputElement;
+  const elOtherCost = document.getElementById('other-cost') as HTMLInputElement;
   const elCategory = document.getElementById('category') as HTMLSelectElement;
   const elCategoryHint = document.getElementById('category-hint')!;
   const elAdRate = document.getElementById('ad-rate') as HTMLInputElement;
@@ -723,6 +753,7 @@ import { CATEGORIES } from '../data/feeRates';
       salesTaxPct: parseFloat(elSalesTax.value) || 0,
       itemCost: parseFloat(elItemCost.value) || 0,
       shippingCost: parseFloat(elShippingCost.value) || 0,
+      otherCost: parseFloat(elOtherCost.value) || 0,
       categoryId: elCategory.value,
       storeSub: elStoreSub.checked,
       sellerLevel,
@@ -1264,7 +1295,7 @@ import { CATEGORIES } from '../data/feeRates';
     render();
   });
 
-  [elShippingCharged, elSalesTax, elItemCost, elShippingCost, elCategory, elStoreSub, elInternational].forEach(
+  [elShippingCharged, elSalesTax, elItemCost, elShippingCost, elOtherCost, elCategory, elStoreSub, elInternational].forEach(
     (el) => el.addEventListener('input', render)
   );
 
@@ -1315,6 +1346,7 @@ import { CATEGORIES } from '../data/feeRates';
     elSalesTax.value = '7.5';
     elItemCost.value = '38';
     elShippingCost.value = '10.50';
+    elOtherCost.value = '0';
     elCategory.value = 'most';
     elAdRate.value = '2';
     elAdRateRange.value = '2';
@@ -1339,6 +1371,35 @@ import { CATEGORIES } from '../data/feeRates';
       activeSeg = null;
       document.querySelectorAll(`[data-seg="${key}"]`).forEach((n) => n.classList.remove('is-active'));
       updateDonutCenter(null, computeFees(getInput()));
+    });
+  });
+
+  // Copy summary to clipboard
+  const copyBtn = document.getElementById('copy-summary-btn') as HTMLButtonElement | null;
+  copyBtn?.addEventListener('click', () => {
+    const input = getInput();
+    const res = computeFees(input);
+    const cat = CATEGORIES.find((c) => c.id === input.categoryId) ?? CATEGORIES[0];
+    const summary = [
+      `eBay Fees Calculator (2027 Estimate)`,
+      `Category: ${cat.label}`,
+      `Sold price: ${formatMoney(input.soldPrice)} + Shipping: ${formatMoney(input.shippingCharged)}`,
+      `Total eBay fees: ${formatMoney(res.totalFees)} (${res.effectiveRatePct.toFixed(1)}%)`,
+      `Payout: ${formatMoney(res.payout)}`,
+      `Total cost (item + shipping + other): ${formatMoney(res.totalCost)}`,
+      `Net profit: ${formatSignedMoney(res.netProfit)} (${res.marginPct.toFixed(1)}% margin, ${res.roiPct.toFixed(1)}% ROI)`,
+    ].join('\n');
+
+    navigator.clipboard?.writeText(summary).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy summary';
+      }, 1800);
+    }).catch(() => {
+      copyBtn.textContent = 'Select & copy';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy summary';
+      }, 1800);
     });
   });
 
