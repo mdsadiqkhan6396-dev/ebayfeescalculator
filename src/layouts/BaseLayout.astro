@@ -10,7 +10,7 @@ export interface FaqSchemaItem {
 interface Props {
   title?: string;
   description?: string;
-  activeNav?: 'calculator' | 'calculators' | 'fee-rates' | 'about';
+  activeNav?: 'calculator' | 'calculators' | 'about';
   pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
   isTool?: boolean;
   toolName?: string;
@@ -230,9 +230,6 @@ const jsonLdGraph = {
           <a href="/calculators/" class:list={['nav-link', { active: activeNav === 'calculators' }]}>
             All Calculators
           </a>
-          <a href="/fee-rates/" class:list={['nav-link', { active: activeNav === 'fee-rates' }]}>
-            Fee Rates
-          </a>
           <a href="/about/" class:list={['nav-link', { active: activeNav === 'about' }]}>
             About
           </a>
@@ -316,9 +313,6 @@ const jsonLdGraph = {
           <a href="/calculators/" class:list={['nav-link', { active: activeNav === 'calculators' }]}>
             All Calculators
           </a>
-          <a href="/fee-rates/" class:list={['nav-link', { active: activeNav === 'fee-rates' }]}>
-            Fee Rates
-          </a>
           <a href="/about/" class:list={['nav-link', { active: activeNav === 'about' }]}>
             About
           </a>
@@ -382,7 +376,6 @@ const jsonLdGraph = {
         <div class="footer-links">
           <a href="/">Home</a>
           <a href="/calculators/">All Calculators</a>
-          <a href="/fee-rates/">Fee Rates</a>
           <a href="/about/">About</a>
           <a href="/contact-us/">Contact Us</a>
           <a href="/sitemap/">Sitemap</a>

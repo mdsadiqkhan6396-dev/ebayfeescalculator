@@ -5,7 +5,6 @@ import { SUB_CALCULATORS } from '../data/subCalculators';
 const staticPaths = [
   '/',
   '/calculators/',
-  '/fee-rates/',
   '/about/',
   '/contact-us/',
   '/privacy/',

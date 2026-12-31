@@ -17,7 +17,6 @@ export const SITE_CONFIG = {
 export const HEADER_NAV = [
   { label: 'Home', href: '/' },
   { label: 'All Calculators', href: '/calculators/' },
-  { label: 'Fee Rates', href: '/fee-rates/' },
   { label: 'About', href: '/about/' },
 ];
 

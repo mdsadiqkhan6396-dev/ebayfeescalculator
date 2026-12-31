@@ -122,7 +122,6 @@ export const SLUG_ICONS: Record<string, string> = {
   // Core static pages (for /sitemap/)
   '/': ICONS.home,
   '/calculators/': ICONS.grid,
-  '/fee-rates/': ICONS.percent,
   '/about/': ICONS.info,
   '/contact-us/': ICONS.mail,
   '/privacy/': ICONS.shield,
