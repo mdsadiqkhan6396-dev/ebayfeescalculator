@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Calculator from '../components/Calculator.astro';
 import '../styles/calculator.css';
+import '../styles/subcalc.css';
 import '../styles/content.css';
 
 const chartPrices = [25, 50, 100, 250, 400, 500, 1000, 2500, 7500];
@@ -99,7 +100,7 @@ const faqs = [
         <div class="step-box">
           <span class="step-num">2</span>
           <p class="step-label">Apply category tiers</p>
-          <p class="step-text">Select one of 10 categories to apply tiered Final Value Fee (FVF) percentages and the $0.30 or $0.40 per-order fee.</p>
+          <p class="step-text">Select one of 24 categories to apply tiered Final Value Fee (FVF) percentages and the $0.30 or $0.40 per-order fee.</p>
         </div>
         <div class="step-box">
           <span class="step-num">3</span>
@@ -219,6 +220,126 @@ const faqs = [
         <li><strong>Trading Cards & Coins:</strong> 13.25% standard FVF (reduced further with qualifying store plans).</li>
         <li><strong>Heavy Equipment:</strong> 3.0% up to $15,000 and 0.5% above $15,000.</li>
       </ul>
+    </section>
+
+    <section class="guide-card" aria-label="What every eBay fee covers in 2027">
+      <p class="guide-title">What every eBay fee covers in 2027</p>
+      <p class="guide-lead">
+        eBay applies <strong>6 main seller fee types</strong> depending on category, account standing, buyer location, and ad settings.
+      </p>
+      <div class="formula-grid">
+        <div class="formula-box">
+          <p class="formula-name">Final Value Fee (FVF)</p>
+          <p class="formula-note"><strong>13.6% on most categories</strong> up to $7,500 and 2.35% above that amount, calculated on item price plus shipping charged plus sales tax.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Fixed Per-Order Fee</p>
+          <p class="formula-note"><strong>$0.30 on orders of $10.00 or less</strong> and <strong>$0.40 on orders above $10.00</strong>, charged once per order even for multi-item carts.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Insertion (Listing) Fee</p>
+          <p class="formula-note"><strong>First 250 listings per month are free</strong> for non-store sellers, then $0.35 per extra listing before store quota upgrades.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Promoted Listings Fee</p>
+          <p class="formula-note"><strong>Optional ad percentage (typically 2% to 15%)</strong> charged only when an item sells via a promoted listing click.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">International Sale Fee</p>
+          <p class="formula-note"><strong>1.65% surcharge</strong> applies when the buyer's registered address or shipping destination sits outside your domestic market.</p>
+        </div>
+        <div class="formula-box">
+          <p class="formula-name">Seller Performance Adjustment</p>
+          <p class="formula-note"><strong>Top Rated Plus cuts 10% off the FVF percentage</strong>, while Below Standard status adds a 6% surcharge on the total transaction.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-card" aria-label="2027 worked examples for $100 and $500 sales">
+      <p class="guide-title">2027 worked examples: $100 and $500 sales</p>
+      <p class="guide-lead">
+        These <strong>2 real-world examples</strong> show exact deductions including shipping charged, 7.5% buyer sales tax, Final Value Fee (FVF), per-order fee, and net profit after Cost of Goods Sold (COGS).
+      </p>
+      <div class="formula-grid">
+        <div class="formula-box tabular">
+          <p class="formula-name">$100.00 Sale Example (Most Categories)</p>
+          <p class="formula-note">Revenue: $100.00 item + $10.00 shipping = <strong>$110.00</strong></p>
+          <p class="formula-note">Fee base (+7.5% tax = $8.25): <strong>$118.25</strong></p>
+          <p class="formula-note">eBay fee (13.6% + $0.40): <strong>-$16.48</strong></p>
+          <p class="formula-note">Payout before costs: <strong>$93.52</strong></p>
+          <p class="formula-note">After $38 item + $9 label: <strong>$46.52 net profit (42.3% margin)</strong></p>
+        </div>
+        <div class="formula-box tabular">
+          <p class="formula-name">$500.00 Sale Example (Most Categories)</p>
+          <p class="formula-note">Revenue: $500.00 item + $20.00 shipping = <strong>$520.00</strong></p>
+          <p class="formula-note">Fee base (+7.5% tax = $39.00): <strong>$559.00</strong></p>
+          <p class="formula-note">eBay fee (13.6% + $0.40): <strong>-$76.42</strong></p>
+          <p class="formula-note">Payout before costs: <strong>$443.58</strong></p>
+          <p class="formula-note">After $250 item + $16 label: <strong>$177.58 net profit (34.2% margin)</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-card" aria-label="eBay vs other marketplaces 2027 comparison">
+      <p class="guide-title">eBay vs. other marketplaces (2027 fee comparison)</p>
+      <p class="guide-lead">
+        Compare <strong>7 major selling platforms</strong> side by side on a standard $100.00 item sale before shipping labels and taxes.
+      </p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Marketplace</th>
+              <th>Standard Rate</th>
+              <th>Fixed Fee</th>
+              <th>Fee on $100</th>
+              <th>Calculator</th>
+            </tr>
+          </thead>
+          <tbody class="tabular">
+            <tr><td><strong>eBay (Most Categories)</strong></td><td>13.60%</td><td>$0.40</td><td><strong>$14.00</strong></td><td><a href="/" style="color: var(--accent); font-weight: 600;">Open</a></td></tr>
+            <tr><td><strong>Amazon Referral</strong></td><td>15.00%</td><td>$0.00</td><td>$15.00</td><td><a href="/vs-amazon/" style="color: var(--accent); font-weight: 600;">Compare</a></td></tr>
+            <tr><td><strong>Etsy</strong></td><td>9.50%</td><td>$0.45</td><td>$9.95</td><td><a href="/vs-etsy/" style="color: var(--accent); font-weight: 600;">Compare</a></td></tr>
+            <tr><td><strong>Poshmark</strong></td><td>20.00%</td><td>$0.00</td><td>$20.00</td><td><a href="/vs-poshmark-mercari/" style="color: var(--accent); font-weight: 600;">Compare</a></td></tr>
+            <tr><td><strong>Mercari</strong></td><td>10.00%</td><td>$0.00</td><td>$10.00</td><td><a href="/vs-poshmark-mercari/" style="color: var(--accent); font-weight: 600;">Compare</a></td></tr>
+            <tr><td><strong>Depop US</strong></td><td>3.30%</td><td>$0.45</td><td>$3.75</td><td><a href="/vs-depop/" style="color: var(--accent); font-weight: 600;">Compare</a></td></tr>
+            <tr><td><strong>Shopify Basic</strong></td><td>2.90%</td><td>$0.30</td><td>$3.20</td><td><a href="/vs-shopify/" style="color: var(--accent); font-weight: 600;">Compare</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-card" aria-label="How to reduce eBay fees">
+      <p class="guide-title">How to reduce eBay fees in 2027</p>
+      <ul class="guide-list">
+        <li><strong>Upgrade to a Basic Store</strong> once monthly sales exceed $1,750 to drop standard FVF from 13.6% to 12.35%.</li>
+        <li><strong>Maintain Top Rated Plus status</strong> to earn a 10% discount on the FVF percentage portion.</li>
+        <li><strong>List in exact lower-fee categories</strong> such as Sneakers $150+ (8%) and Guitars & Basses (6.7%).</li>
+        <li><strong>Cap Promoted Listings ad rates</strong> using the interactive Profit vs. Sold Price curve before launching ads.</li>
+        <li><strong>Check shipping carrier discounts</strong> inside Seller Hub to prevent label costs from shrinking profit margin.</li>
+      </ul>
+    </section>
+
+    <section class="guide-card" aria-label="Popular sub-calculators">
+      <p class="guide-title">Popular eBay sub-calculators</p>
+      <div class="related-grid">
+        <a href="/final-value-fee/" class="related-pill">Final Value Fee</a>
+        <a href="/profit/" class="related-pill">eBay Profit</a>
+        <a href="/payout/" class="related-pill">eBay Payout</a>
+        <a href="/reverse-fee/" class="related-pill">Reverse Fee</a>
+        <a href="/paypal-fee/" class="related-pill">PayPal Fee</a>
+        <a href="/consignment-split/" class="related-pill">Consignment Split</a>
+        <a href="/store-vs-no-store/" class="related-pill">Store vs. No Store</a>
+        <a href="/promoted-listings-fee/" class="related-pill">Promoted Listings</a>
+        <a href="/sneaker-fee/" class="related-pill">Sneaker Fee</a>
+        <a href="/trading-card-fee/" class="related-pill">Trading Card Fee</a>
+        <a href="/watch-fee/" class="related-pill">Watch Fee</a>
+        <a href="/uk/" class="related-pill">UK Calculator</a>
+        <a href="/australia/" class="related-pill">Australia Calculator</a>
+        <a href="/canada/" class="related-pill">Canada Calculator</a>
+        <a href="/vs-amazon/" class="related-pill">eBay vs. Amazon</a>
+        <a href="/calculators/" class="related-pill">View All 60 Tools</a>
+      </div>
     </section>
 
     <section class="guide-card" aria-label="Frequently asked questions">
