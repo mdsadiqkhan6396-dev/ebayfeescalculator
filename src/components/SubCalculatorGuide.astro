@@ -78,6 +78,59 @@ const chartRows = multipliers.map((m) => {
 });
 
 const faqs = buildSubFaqs(config);
+
+const groupInsights: Record<string, { title: string; bullets: string[] }> = {
+  featured: {
+    title: `Key 2027 takeaways for ${config.title}`,
+    bullets: [
+      '<strong>Include all variable costs</strong> (item cost, shipping label, packaging, and promoted ads) before trusting profit margin percentages.',
+      '<strong>Check buyer-paid shipping and sales tax</strong> because eBay charges Final Value Fee (FVF) percentages on the full buyer payment.',
+      '<strong>Compare break-even thresholds</strong> across pricing presets before accepting buyer offers or running markdown sales.',
+    ],
+  },
+  core: {
+    title: `Fee optimization tips for ${config.title}`,
+    bullets: [
+      '<strong>Evaluate store subscription break-even</strong> once monthly sales cross $1,750 in most categories.',
+      '<strong>Maintain Top Rated Plus metrics</strong> to capture the 10% FVF percentage discount automatically.',
+      '<strong>Review fixed per-order fees</strong> ($0.30 up to $10.00, $0.40 above $10.00) on low-ticket items where fixed charges inflate effective rates.',
+    ],
+  },
+  format: {
+    title: `Policy and format rules for ${config.title}`,
+    bullets: [
+      '<strong>Check fee credit rules</strong> before canceling orders so non-refundable processing or dispute charges do not erode margins.',
+      '<strong>Factor reserve and upgrade add-ons</strong> into starting prices because optional listing upgrades apply whether an item sells or not.',
+      '<strong>Verify international and tax boundaries</strong> on cross-border orders to keep net payout predictable.',
+    ],
+  },
+  category: {
+    title: `Category rate advantage for ${config.title}`,
+    bullets: [
+      '<strong>Select the exact sub-category</strong> during listing creation to avoid overpaying standard 13.6% rates on reduced-fee brackets.',
+      '<strong>Watch tiered price thresholds</strong> such as $150 for sneakers, $1,000 for watches, and $7,500 for most standard categories.',
+      '<strong>Compare store versus non-store rates</strong> inside high-value niches like electronics (9% store), guitars (6.35%), and bullion (7.5%).',
+    ],
+  },
+  regional: {
+    title: `Regional marketplace tips for ${config.title}`,
+    bullets: [
+      '<strong>Account for local tax systems</strong> (Sales Tax, VAT, or GST) when comparing payouts across international eBay sites.',
+      '<strong>Include currency conversion buffers</strong> if your eBay payout settles into a different domestic bank currency.',
+      '<strong>Distinguish private versus business rules</strong> on UK, Germany, and France listings to avoid miscalculating zero-fee tiers.',
+    ],
+  },
+  compare: {
+    title: `Cross-listing strategy for ${config.title}`,
+    bullets: [
+      '<strong>Prioritize net payout over headline fee %</strong> because fixed fees, shipping policies, and ad rates shift the real winner.',
+      '<strong>Factor audience demand and sell-through speed</strong> alongside fees before moving inventory to a lower-fee channel.',
+      '<strong>Match category discounts across platforms</strong> such as eBay Sneakers $150+ (8%) and Guitars (6.7%) when pricing cross-listed items.',
+    ],
+  },
+};
+
+const insight = groupInsights[config.group] ?? groupInsights.core;
 ---
 
 <div class="guide-stack">
@@ -179,6 +232,15 @@ const faqs = buildSubFaqs(config);
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="guide-card" aria-label={insight.title}>
+    <p class="guide-title">{insight.title}</p>
+    <ul class="guide-list">
+      {insight.bullets.map((b) => (
+        <li set:html={b} />
+      ))}
+    </ul>
   </section>
 
   <section class="guide-card" aria-label={`${config.title} FAQ`}>

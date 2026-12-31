@@ -1,10 +1,48 @@
-/* Sub-Calculator Specialized Visuals */
+/* Sub-Calculator Specialized Visuals (0.1% Polish) */
+.sc-title-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-head-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.sc-head-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sc-visual-card {
+  box-shadow: var(--shadow-md);
+}
+
 .sub-visual-box {
   min-height: 220px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-subtle) 42%, var(--bg-elevated));
+}
+
+.sc-related-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sc-pill-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 /* Comparison & Ranked Horizontal Bars */

@@ -1,6 +1,7 @@
 ---
 import type { SubCalculatorConfig } from '../data/subCalculators';
 import { SUB_CALCULATORS } from '../data/subCalculators';
+import { getToolIcon, GROUP_ACCENT_CLASS } from '../data/toolIcons';
 
 interface Props {
   config: SubCalculatorConfig;
@@ -10,6 +11,21 @@ const { config } = Astro.props;
 const related = SUB_CALCULATORS.filter(
   (item) => item.group === config.group && item.slug !== config.slug
 ).slice(0, 6);
+const toneClass = GROUP_ACCENT_CLASS[config.group];
+const isRegional = config.group === 'regional' || config.slug === 'uk';
+const regionLinks = [
+  { code: 'US', href: '/', slug: 'home' },
+  { code: 'UK', href: '/uk/', slug: 'uk' },
+  { code: 'AU', href: '/australia/', slug: 'australia' },
+  { code: 'CA', href: '/canada/', slug: 'canada' },
+  { code: 'DE', href: '/germany/', slug: 'germany' },
+  { code: 'FR', href: '/france/', slug: 'france' },
+  { code: 'IE', href: '/ireland/', slug: 'ireland' },
+  { code: 'IT', href: '/italy/', slug: 'italy' },
+  { code: 'IN', href: '/india/', slug: 'india' },
+  { code: 'PH', href: '/philippines/', slug: 'philippines' },
+  { code: 'EU', href: '/europe/', slug: 'europe' },
+];
 
 const configJson = JSON.stringify(config);
 ---
@@ -23,9 +39,27 @@ const configJson = JSON.stringify(config);
   <!-- Left: Inputs Card -->
   <div class="card">
     <p class="calc-heading">
-      <span>Calculator Inputs</span>
+      <span class="sc-title-with-icon">
+        <span class={`dir-icon-badge ${toneClass} sc-head-icon`} aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={getToolIcon(config.slug)} />
+        </span>
+        <span>Calculator Inputs</span>
+      </span>
       <button type="button" class="reset-btn" id="sc-reset">Reset</button>
     </p>
+
+    {isRegional && (
+      <nav class="region-bar" aria-label="Marketplace regions">
+        {regionLinks.map((r) => (
+          <a
+            href={r.href}
+            class:list={['region-pill', { 'is-active': config.slug === r.slug }]}
+          >
+            {r.code}
+          </a>
+        ))}
+      </nav>
+    )}
 
     <div class="preset-bar" aria-label="Quick presets">
       {config.presets.map((p, idx) => (
@@ -199,16 +233,19 @@ const configJson = JSON.stringify(config);
       </div>
     </div>
 
-    <div class="card">
+    <div class="card sc-visual-card">
       <p class="calc-heading">
         <span>{config.visualHeading}</span>
-        <span class="field-live-tag tabular" id="sc-visual-badge"></span>
+        <span class="sens-current-badge tabular" id="sc-visual-badge"></span>
       </p>
       <div class="sub-visual-box" id="sc-visual-container"></div>
     </div>
 
     <div class="card">
-      <p class="calc-heading">Live Calculation Breakdown</p>
+      <p class="calc-heading">
+        <span>Live Calculation Breakdown</span>
+        <button type="button" class="reset-btn" id="sc-copy-btn">Copy summary</button>
+      </p>
       <div class="breakdown-list tabular" id="sc-breakdown"></div>
     </div>
   </div>
@@ -219,8 +256,9 @@ const configJson = JSON.stringify(config);
     <p class="calc-heading">Related Calculators</p>
     <div class="related-grid">
       {related.map((item) => (
-        <a href={`/${item.slug}/`} class="related-pill">
-          {item.title}
+        <a href={`/${item.slug}/`} class="related-pill sc-related-pill">
+          <svg class="sc-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={getToolIcon(item.slug)} />
+          <span>{item.title}</span>
         </a>
       ))}
     </div>
@@ -267,7 +305,18 @@ const configJson = JSON.stringify(config);
       document.getElementById(`sc-kpi${idx}-meta`)!.textContent = meta;
     }
 
+    let lastBreakdownRows: { name: string; val: string }[] = [];
+
+    function syncFill(slider: HTMLInputElement) {
+      const min = parseFloat(slider.min) || 0;
+      const max = parseFloat(slider.max) || 100;
+      const val = parseFloat(slider.value) || 0;
+      const pct = Math.max(0, Math.min(100, ((val - min) / (max - min || 1)) * 100));
+      slider.style.setProperty('--fill-pct', `${pct.toFixed(1)}%`);
+    }
+
     function renderBreakdown(rows: { name: string; val: string; cls?: string; total?: boolean }[]) {
+      lastBreakdownRows = rows.map((r) => ({ name: r.name, val: r.val }));
       breakdownEl.innerHTML = rows
         .map(
           (r) => `
@@ -280,6 +329,8 @@ const configJson = JSON.stringify(config);
     }
 
     function render() {
+      syncFill(elSoldRange);
+      syncFill(elExtraRange);
       const sold = Math.max(0, parseFloat(elSold.value) || 0);
       const shipCharged = Math.max(0, parseFloat(elShipCharged.value) || 0);
       const taxPct = Math.max(0, parseFloat(elTax.value) || 0);
@@ -727,6 +778,25 @@ const configJson = JSON.stringify(config);
       elExtraRange.value = String(cfg.defaults.extraPct);
       if (elToggle) elToggle.checked = Boolean(cfg.defaults.toggleDefault);
       render();
+    });
+
+    const copyBtn = document.getElementById('sc-copy-btn') as HTMLButtonElement | null;
+    copyBtn?.addEventListener('click', () => {
+      const text = [
+        `${cfg.title} (2027 Estimate)`,
+        ...lastBreakdownRows.map((r) => `${r.name}: ${r.val}`),
+      ].join('\n');
+      navigator.clipboard?.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy summary';
+        }, 1800);
+      }).catch(() => {
+        copyBtn.textContent = 'Select & copy';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy summary';
+        }, 1800);
+      });
     });
 
     render();
