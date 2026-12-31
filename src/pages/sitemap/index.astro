@@ -5,6 +5,7 @@ import {
   GROUP_LABELS,
   type CalcGroup,
 } from '../../data/subCalculators';
+import { getToolIcon, GROUP_ACCENT_CLASS } from '../../data/toolIcons';
 import '../../styles/calculator.css';
 import '../../styles/subcalc.css';
 import '../../styles/content.css';
@@ -24,7 +25,7 @@ const groups: CalcGroup[] = ['featured', 'core', 'format', 'category', 'regional
 
 <BaseLayout
   title="Sitemap"
-  description="Browse every page and all 50+ sub-calculator URLs on Ebay Fees Calculator from one structured HTML sitemap."
+  description="Browse every page and all 60+ sub-calculator URLs on Ebay Fees Calculator from one structured HTML sitemap."
   pageType="CollectionPage"
 >
   <h1 class="page-title">Sitemap</h1>
@@ -34,8 +35,16 @@ const groups: CalcGroup[] = ['featured', 'core', 'format', 'category', 'regional
     <div class="dir-grid">
       {corePages.map((p) => (
         <a href={p.href} class="dir-card">
-          <span class="dir-card-title">{p.title}</span>
-          <span class="dir-card-meta">{p.href}</span>
+          <span class="dir-icon-badge tone-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={getToolIcon(p.href)} />
+          </span>
+          <span class="dir-card-body">
+            <span class="dir-card-title">{p.title}</span>
+            <span class="dir-card-meta">{p.href}</span>
+          </span>
+          <svg class="dir-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
         </a>
       ))}
     </div>
@@ -43,14 +52,23 @@ const groups: CalcGroup[] = ['featured', 'core', 'format', 'category', 'regional
 
   {groups.map((group) => {
     const items = SUB_CALCULATORS.filter((c) => c.group === group);
+    const toneClass = GROUP_ACCENT_CLASS[group];
     return (
       <section class="dir-group" aria-label={GROUP_LABELS[group]}>
         <p class="dir-group-title">{GROUP_LABELS[group]} ({items.length})</p>
         <div class="dir-grid">
           {items.map((item) => (
             <a href={`/${item.slug}/`} class="dir-card">
-              <span class="dir-card-title">{item.title}</span>
-              <span class="dir-card-meta">/{item.slug}/</span>
+              <span class={`dir-icon-badge ${toneClass}`} aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={getToolIcon(item.slug)} />
+              </span>
+              <span class="dir-card-body">
+                <span class="dir-card-title">{item.title}</span>
+                <span class="dir-card-meta">/{item.slug}/</span>
+              </span>
+              <svg class="dir-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </a>
           ))}
         </div>
