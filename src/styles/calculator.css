@@ -712,6 +712,27 @@
   box-shadow: var(--shadow-sm);
 }
 
+.sens-fee-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sens-fee-toggle[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--color-fee) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elevated));
+  color: var(--text-primary);
+}
+
 .sens-current-badge {
   padding: 6px 12px;
   border-radius: var(--radius-full);
@@ -726,19 +747,60 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-subtle) 42%, var(--bg-elevated));
-  padding: 8px 4px 2px;
+  padding: 12px 10px 4px;
+  overflow: visible;
 }
 
-.sensitivity-wrap {
-  width: 100%;
-  overflow-x: auto;
+.sens-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.sens-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sens-leg-line {
+  width: 14px;
+  height: 3px;
+  border-radius: 99px;
+  display: inline-block;
+}
+
+.sens-leg-line.is-dashed {
+  background: transparent !important;
+  border-top: 2.5px dashed var(--color-fee);
+  height: 0;
+}
+
+.sens-leg-right {
+  margin-left: auto;
+  color: var(--color-profit);
+  font-weight: 700;
 }
 
 .sensitivity-svg {
   width: 100%;
   height: auto;
   display: block;
-  min-width: 520px;
+}
+
+.chart-line-fees {
+  fill: none;
+  stroke: var(--color-fee);
+  stroke-width: 2.25;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
 }
 
 .chart-grid-line {

@@ -400,19 +400,32 @@ import { CATEGORIES } from '../data/feeRates';
         <button type="button" class="sens-pill" data-chart-range="wide" aria-pressed="false">Wide</button>
         <button type="button" class="sens-pill" data-chart-range="scale" aria-pressed="false">Scale</button>
       </div>
+      <button type="button" class="sens-fee-toggle" id="sens-fees-toggle" aria-pressed="true">
+        <span class="sens-dot" style="background: var(--color-fee);"></span>
+        <span>Fees curve</span>
+      </button>
       <span class="sens-current-badge tabular" id="curve-current-label">Current: $100.00</span>
     </div>
   </div>
 
-  <div class="sensitivity-wrap sens-stage" id="sens-stage">
+  <div class="sens-stage" id="sens-stage">
+    <div class="sens-legend-bar tabular">
+      <span class="sens-leg-item"><span class="sens-leg-line" style="background:#10b981;"></span>Net profit</span>
+      <span class="sens-leg-item"><span class="sens-leg-line" style="background:#ef4444;"></span>Loss zone</span>
+      <span class="sens-leg-item" id="sens-leg-fees"><span class="sens-leg-line is-dashed" style="background:var(--color-fee);"></span>eBay fees</span>
+      <span class="sens-leg-item sens-leg-right" id="sens-zone-ratio">Profitable across 90% of range</span>
+    </div>
     <svg
       id="sensitivity-svg"
       class="sensitivity-svg"
       viewBox="0 0 880 300"
       role="img"
-      aria-label="Interactive line chart of net profit across different sold prices"
+      aria-label="Interactive line chart of net profit and eBay fees across different sold prices"
     >
       <defs>
+        <pattern id="sens-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1" fill="var(--border-strong)" opacity="0.45"></circle>
+        </pattern>
         <linearGradient id="sens-profit-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#10b981" stop-opacity="0.34"></stop>
           <stop offset="70%" stop-color="#10b981" stop-opacity="0.08"></stop>
@@ -441,9 +454,10 @@ import { CATEGORIES } from '../data/feeRates';
         </clipPath>
       </defs>
 
-      <!-- Background zones -->
-      <rect id="sens-zone-profit" x="64" y="26" width="788" height="120" fill="url(#sens-profit-fill)" opacity="0.22" rx="6"></rect>
-      <rect id="sens-zone-loss" x="64" y="146" width="788" height="100" fill="url(#sens-loss-fill)" opacity="0.2" rx="6"></rect>
+      <!-- Background dot matrix & zones -->
+      <rect x="64" y="26" width="788" height="230" fill="url(#sens-dot-grid)" rx="8"></rect>
+      <rect id="sens-zone-profit" x="64" y="26" width="788" height="120" fill="url(#sens-profit-fill)" opacity="0.24" rx="6"></rect>
+      <rect id="sens-zone-loss" x="64" y="146" width="788" height="100" fill="url(#sens-loss-fill)" opacity="0.22" rx="6"></rect>
 
       <!-- Grid & Axes -->
       <g id="chart-grid"></g>
@@ -453,6 +467,9 @@ import { CATEGORIES } from '../data/feeRates';
       <!-- Clipped Dual-Color Area Fills -->
       <path id="chart-area-profit" d="" fill="url(#sens-profit-fill)" clip-path="url(#sens-clip-profit)"></path>
       <path id="chart-area-loss" d="" fill="url(#sens-loss-fill)" clip-path="url(#sens-clip-loss)"></path>
+
+      <!-- Optional Fees Overlay Line -->
+      <path id="chart-line-fees" class="chart-line-fees" d=""></path>
 
       <!-- Clipped Dual-Color Lines -->
       <path id="chart-line-profit" class="chart-line-profit" d="" clip-path="url(#sens-clip-profit)"></path>
@@ -734,6 +751,7 @@ import { CATEGORIES } from '../data/feeRates';
   }
 
   let chartRangeMode: 'compact' | 'wide' | 'scale' = 'compact';
+  let showFeesCurve = true;
   let chartState = {
     minP: 0,
     maxP: 180,
@@ -794,15 +812,18 @@ import { CATEGORIES } from '../data/feeRates';
     if (maxP <= minP + 10) maxP = minP + 50;
 
     const steps = 40;
-    const points: { price: number; profit: number }[] = [];
+    const points: { price: number; profit: number; fees: number }[] = [];
     for (let i = 0; i <= steps; i++) {
       const p = minP + ((maxP - minP) * i) / steps;
       const r = computeFees({ ...input, soldPrice: p });
-      points.push({ price: p, profit: r.netProfit });
+      points.push({ price: p, profit: r.netProfit, fees: r.totalFees });
     }
 
-    let minY = Math.min(0, ...points.map((pt) => pt.profit));
-    let maxY = Math.max(10, ...points.map((pt) => pt.profit));
+    const allVals = showFeesCurve
+      ? points.flatMap((pt) => [pt.profit, pt.fees])
+      : points.map((pt) => pt.profit);
+    let minY = Math.min(0, ...allVals);
+    let maxY = Math.max(10, ...allVals);
     const yPad = (maxY - minY) * 0.16 || 15;
     minY -= yPad;
     maxY += yPad;
@@ -872,6 +893,19 @@ import { CATEGORIES } from '../data/feeRates';
       .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xOfPrice(pt.price).toFixed(1)} ${yOfProfit(pt.profit).toFixed(1)}`)
       .join(' ');
     const dArea = `${dLine} L ${xOfPrice(maxP).toFixed(1)} ${zeroY.toFixed(1)} L ${xOfPrice(minP).toFixed(1)} ${zeroY.toFixed(1)} Z`;
+
+    const dFees = points
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xOfPrice(pt.price).toFixed(1)} ${yOfProfit(pt.fees).toFixed(1)}`)
+      .join(' ');
+    const lineFeesEl = document.getElementById('chart-line-fees')!;
+    lineFeesEl.setAttribute('d', showFeesCurve ? dFees : '');
+    const legFeesEl = document.getElementById('sens-leg-fees');
+    if (legFeesEl) legFeesEl.style.opacity = showFeesCurve ? '1' : '0.4';
+
+    const profitPtsCount = points.filter((pt) => pt.profit >= 0).length;
+    const profitRangePct = Math.round((profitPtsCount / points.length) * 100);
+    const ratioEl = document.getElementById('sens-zone-ratio');
+    if (ratioEl) ratioEl.textContent = `Profitable across ${profitRangePct}% of range`;
 
     lineProfit.setAttribute('d', dLine);
     lineLoss.setAttribute('d', dLine);
@@ -1002,14 +1036,26 @@ import { CATEGORIES } from '../data/feeRates';
 
     sensTooltip.hidden = false;
     const stageRect = sensStage.getBoundingClientRect();
-    const ttW = sensTooltip.offsetWidth || 195;
+    const ttW = sensTooltip.offsetWidth || 208;
+    const ttH = sensTooltip.offsetHeight || 148;
     const relX = clientX - stageRect.left;
-    const leftPos = relX + 18 + ttW > stageRect.width ? Math.max(8, relX - ttW - 16) : relX + 16;
-    const topPos = Math.max(8, Math.min(stageRect.height - 130, (dotY / chartState.height) * rect.height - 20));
+    const dotScreenY = (rect.top - stageRect.top) + (dotY / chartState.height) * rect.height;
+
+    const leftPos = relX + 20 + ttW > stageRect.width - 8 ? Math.max(8, relX - ttW - 18) : relX + 18;
+    const preferredTop = dotScreenY > stageRect.height * 0.52 ? dotScreenY - ttH - 12 : dotScreenY + 14;
+    const topPos = Math.max(10, Math.min(stageRect.height - ttH - 10, preferredTop));
+
     sensTooltip.style.left = `${leftPos}px`;
     sensTooltip.style.top = `${topPos}px`;
     return price;
   }
+
+  document.getElementById('sens-fees-toggle')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    showFeesCurve = !showFeesCurve;
+    btn.setAttribute('aria-pressed', showFeesCurve ? 'true' : 'false');
+    render();
+  });
 
   hitRect?.addEventListener('pointermove', (e) => {
     updateHoverFromClientX((e as PointerEvent).clientX);
