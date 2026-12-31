@@ -92,6 +92,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -104,6 +105,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: clip;
 }
 
 a {
@@ -130,7 +132,19 @@ select {
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 14px;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding: 0 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 24px;
+  }
 }
 
 /* Header & Navigation */
@@ -155,17 +169,23 @@ select {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.05rem;
+  gap: 8px;
+  font-size: clamp(0.92rem, 3.6vw, 1.05rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   white-space: nowrap;
+  min-width: 0;
+}
+
+.brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   display: block;
 }
@@ -331,8 +351,27 @@ select {
 
 .footer-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 10px 16px;
+}
+
+@media (max-width: 640px) {
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mobile-menu-btn,
+  .theme-toggle-header {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mobile-nav .nav-link {
+    padding: 11px 12px;
+    font-size: 0.96rem;
+  }
 }
 
 .footer-links a:hover {

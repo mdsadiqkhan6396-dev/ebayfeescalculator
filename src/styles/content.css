@@ -120,10 +120,12 @@
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--accent);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  word-break: break-word;
 }
 
 .formula-note {
@@ -241,5 +243,15 @@
   .step-flow,
   .formula-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq-q {
+    padding: 13px 14px;
+    font-size: 0.92rem;
+  }
+
+  .faq-a {
+    padding: 0 14px 14px;
+    font-size: 0.88rem;
   }
 }

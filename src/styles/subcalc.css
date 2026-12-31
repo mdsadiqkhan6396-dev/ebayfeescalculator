@@ -22,10 +22,11 @@
 
 .bar-compare-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
-  font-size: 0.88rem;
+  gap: 4px 8px;
+  font-size: 0.86rem;
 }
 
 .bar-compare-name {
@@ -140,7 +141,7 @@
 
 .dir-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 12px;
 }
 
