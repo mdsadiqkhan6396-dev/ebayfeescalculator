@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Calculator from '../components/Calculator.astro';
 import { CATEGORIES } from '../data/feeRates';
+import { getToolIcon, GROUP_ACCENT_CLASS } from '../data/toolIcons';
 import '../styles/calculator.css';
 import '../styles/subcalc.css';
 import '../styles/content.css';
@@ -15,6 +16,33 @@ const chartRows = chartPrices.map((price) => {
   const feePct = (totalFee / price) * 100;
   return { price, fixed, fvf, totalFee, payout, feePct };
 });
+
+const specializedTools = [
+  { slug: 'final-value-fee', title: 'Final Value Fee', desc: 'Tiered FVF & order fee', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'profit', title: 'eBay Profit', desc: 'Net profit after COGS', tone: GROUP_ACCENT_CLASS.featured },
+  { slug: 'payout', title: 'eBay Payout', desc: 'Managed Payments deposit', tone: GROUP_ACCENT_CLASS.featured },
+  { slug: 'reverse-fee', title: 'Reverse Fee', desc: 'List price for target payout', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'listing-fee', title: 'Listing Fee', desc: 'Insertion & upgrade fees', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'shipping-fee', title: 'Shipping Fee', desc: 'FVF on postage & labels', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'paypal-fee', title: 'PayPal Fee', desc: 'Legacy vs. Managed Payments', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'payoneer-fee', title: 'Payoneer Fee', desc: 'International payout FX', tone: GROUP_ACCENT_CLASS.format },
+  { slug: 'store-vs-no-store', title: 'Store vs. No Store', desc: 'Monthly break-even volume', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'promoted-listings-fee', title: 'Promoted Listings', desc: 'Standard ad rate impact', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'international-fee', title: 'International Fee', desc: 'Cross-border +1.65% fee', tone: GROUP_ACCENT_CLASS.regional },
+  { slug: 'import-fees', title: 'Import Fees', desc: 'Duties & customs estimate', tone: GROUP_ACCENT_CLASS.format },
+  { slug: 'auction-fee', title: 'Auction Fee', desc: 'Bid & reserve price costs', tone: GROUP_ACCENT_CLASS.format },
+  { slug: 'buy-it-now-fee', title: 'Buy It Now Fee', desc: 'Fixed-price sale fees', tone: GROUP_ACCENT_CLASS.format },
+  { slug: 'car-fee', title: 'Car & Motors Fee', desc: 'Flat vehicle listing fees', tone: GROUP_ACCENT_CLASS.category },
+  { slug: 'sneaker-fee', title: 'Sneaker Fee', desc: '8% FVF over $150', tone: GROUP_ACCENT_CLASS.category },
+  { slug: 'trading-card-fee', title: 'Trading Card Fee', desc: 'TCG & sports card rates', tone: GROUP_ACCENT_CLASS.category },
+  { slug: 'watch-fee', title: 'Watch Fee', desc: 'Tiered luxury watch FVF', tone: GROUP_ACCENT_CLASS.category },
+  { slug: 'electronics-fee', title: 'Electronics Fee', desc: 'Tech & computer fee tiers', tone: GROUP_ACCENT_CLASS.category },
+  { slug: 'consignment-split', title: 'Consignment Split', desc: 'Owner & lister payout split', tone: GROUP_ACCENT_CLASS.featured },
+  { slug: 'break-even', title: 'Break-Even Price', desc: 'Minimum zero-loss price', tone: GROUP_ACCENT_CLASS.core },
+  { slug: 'profit-margin', title: 'Profit Margin', desc: 'Margin % on total revenue', tone: GROUP_ACCENT_CLASS.featured },
+  { slug: 'roi', title: 'ROI Calculator', desc: 'Return on inventory cost', tone: GROUP_ACCENT_CLASS.featured },
+  { slug: 'vs-amazon', title: 'eBay vs. Amazon', desc: 'Side-by-side fee check', tone: GROUP_ACCENT_CLASS.compare },
+];
 
 const faqs = [
   {
@@ -394,32 +422,33 @@ const faqs = [
       <p class="guide-lead">
         Launch any specialized fee estimator below to calculate category commissions, international surcharges, shipping costs, or marketplace comparisons.
       </p>
-      <div class="related-grid">
-        <a href="/final-value-fee/" class="related-pill">Final Value Fee</a>
-        <a href="/profit/" class="related-pill">eBay Profit</a>
-        <a href="/payout/" class="related-pill">eBay Payout</a>
-        <a href="/reverse-fee/" class="related-pill">Reverse Fee</a>
-        <a href="/listing-fee/" class="related-pill">Listing Fee</a>
-        <a href="/shipping-fee/" class="related-pill">Shipping Fee</a>
-        <a href="/paypal-fee/" class="related-pill">PayPal Fee</a>
-        <a href="/payoneer-fee/" class="related-pill">Payoneer Fee</a>
-        <a href="/store-vs-no-store/" class="related-pill">Store vs. No Store</a>
-        <a href="/promoted-listings-fee/" class="related-pill">Promoted Listings</a>
-        <a href="/international-fee/" class="related-pill">International Fee</a>
-        <a href="/import-fees/" class="related-pill">Import Fees</a>
-        <a href="/auction-fee/" class="related-pill">Auction Fee</a>
-        <a href="/buy-it-now-fee/" class="related-pill">Buy It Now Fee</a>
-        <a href="/car-fee/" class="related-pill">Car & Motors Fee</a>
-        <a href="/sneaker-fee/" class="related-pill">Sneaker Fee</a>
-        <a href="/trading-card-fee/" class="related-pill">Trading Card Fee</a>
-        <a href="/watch-fee/" class="related-pill">Watch Fee</a>
-        <a href="/electronics-fee/" class="related-pill">Electronics Fee</a>
-        <a href="/consignment-split/" class="related-pill">Consignment Split</a>
-        <a href="/break-even/" class="related-pill">Break-Even Price</a>
-        <a href="/profit-margin/" class="related-pill">Profit Margin</a>
-        <a href="/roi/" class="related-pill">ROI Calculator</a>
-        <a href="/vs-amazon/" class="related-pill">eBay vs. Amazon</a>
-        <a href="/calculators/" class="related-pill">View All 60 Tools</a>
+      <div class="dir-grid">
+        {specializedTools.map((tool) => (
+          <a href={`/${tool.slug}/`} class="dir-card">
+            <span class={`dir-icon-badge ${tool.tone}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={getToolIcon(tool.slug)} />
+            </span>
+            <span class="dir-card-body">
+              <span class="dir-card-title">{tool.title}</span>
+              <span class="dir-card-meta">{tool.desc}</span>
+            </span>
+            <svg class="dir-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </a>
+        ))}
+        <a href="/calculators/" class="dir-card" style="border-color: var(--accent); background: var(--accent-soft);">
+          <span class="dir-icon-badge tone-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={getToolIcon('/calculators/')} />
+          </span>
+          <span class="dir-card-body">
+            <span class="dir-card-title" style="color: var(--accent);">View All 60 Tools</span>
+            <span class="dir-card-meta">Full calculator directory</span>
+          </span>
+          <svg class="dir-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent);">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
       </div>
     </section>
 
